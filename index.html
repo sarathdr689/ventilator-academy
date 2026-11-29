@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f5f5">
+<meta name="description" content="Explore how the pressure difference between the airway opening and the alveoli drives airflow.">
+<title>Pressure gradients and airflow · Ventilator Academy</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f2f5f5;
+  --ink: #132b39;
+  --muted: #516572;
+  --border: #d4dfe2;
+  --accent: #006858;
+  --navy: #0e2434;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #007c72; outline-offset: 3px; }
+#lesson { min-height: 100vh; background: var(--paper); }
+#lesson:fullscreen { width: 100%; height: 100%; overflow: auto; }
+#lesson.presentation { position: fixed; inset: 0; overflow: auto; z-index: 2; }
+body:has(#lesson.presentation) { overflow: hidden; }
+.wrap { width: min(100% - 48px, 1200px); margin-inline: auto; }
+.topbar { background: #fff; border-bottom: 1px solid var(--border); }
+.topbar .wrap { min-height: 64px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.025em; }
+.brand svg { flex: 0 0 30px; }
+.control {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 7px 12px; color: var(--ink); background: #fff;
+  border: 1px solid #bdccd1; border-radius: 8px; font-size: .875rem; font-weight: 700;
+}
+.control:hover { background: #eaf1f1; }
+.control[aria-pressed="true"] { border-color: var(--accent); background: #e2f3ed; color: #07594e; }
+.control svg { width: 16px; height: 16px; flex: none; }
+h1, h2, p { margin: 0; }
+.intro { padding-block: 25px 19px; }
+.kicker { color: var(--accent); font-size: .8125rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin-top: 5px; font-size: clamp(2rem, 5vw, 3.45rem); letter-spacing: -.055em; line-height: 1.05; }
+.intro > p:last-child { margin-top: 10px; color: var(--muted); max-width: 62ch; line-height: 1.5; }
+.preset-area { margin-bottom: 9px; padding: 0; border: 0; min-inline-size: 0; }
+.preset-area legend { padding: 0; margin-bottom: 6px; font-weight: 750; }
+.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.preset {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; text-align: left;
+  min-height: 57px; padding: 8px 12px; border: 1px solid #bdccd1; border-radius: 10px; color: var(--ink); background: #fff;
+}
+.preset:hover { background: #edf3f3; }
+.preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #e4f3ee; }
+.preset strong { font-size: .95rem; }
+.preset small { display: block; font-size: .8125rem; color: var(--muted); }
+.preset .value { font-weight: 800; font-variant-numeric: tabular-nums; }
+.preset .symbol { display: grid; place-items: center; border-radius: 50%; width: 26px; height: 26px; background: #eaf0f2; color: #335668; font-weight: 800; }
+.preset[aria-pressed="true"] .symbol { background: var(--accent); color: white; }
+.stage { display: grid; grid-template-columns: 1.06fr 1fr; align-items: stretch; gap: 14px; }
+.panel { min-width: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+.chart { background: #fff; padding: 15px 15px 13px; display: flex; flex-direction: column; }
+h2 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -.015em; }
+.subtitle { margin-top: 4px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.panel svg { display: block; width: 100%; }
+.chart svg { margin-block: auto; max-height: 310px; }
+.chart-note { display: flex; gap: 9px; align-items: baseline; padding: 9px 10px; border-radius: 8px; background: #eff5f5; color: #385361; font-size: .875rem; line-height: 1.4; }
+.line-key { width: 21px; flex: 0 0 21px; border-bottom: 2px dashed #087a72; transform: translateY(-3px); }
+.anatomy { position: relative; color: #f1f8fa; background: radial-gradient(ellipse at 50% 46%, #1b4154 0, var(--navy) 72%); border-color: var(--navy); }
+.anatomy header { padding: 15px 15px 0; position: relative; }
+.anatomy .subtitle { color: #b6ccd7; }
+.anatomy svg { height: 295px; }
+.anatomy-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 15px; border-top: 1px solid #375364; font-size: .875rem; }
+.anatomy-footer span:last-child { color: #c4d7df; }
+#flow-label { color: #b3ffed; font-weight: 750; }
+.animation-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+  padding-bottom: 12px;
+}
+.controls { display: flex; gap: 7px; flex-wrap: wrap; }
+#readout { color: #3d5866; font-variant-numeric: tabular-nums; font-size: .875rem; font-weight: 650; }
+.explanation { margin-top: 12px; padding: 13px 15px; background: #e5eff0; border-radius: 10px; line-height: 1.5; }
+.explanation p { margin-top: 4px; }
+.footer { color: var(--muted); padding-block: 10px 16px; font-size: .8125rem; line-height: 1.45; }
+.footer a { color: #07594e; text-underline-offset: 2px; }
+sub { font-size: .75em; }
+@media (max-width: 740px) {
+  .wrap { width: calc(100% - 28px); }
+  .intro { padding-block: 20px 14px; }
+  .stage { grid-template-columns: 1fr; }
+  .anatomy { grid-row: 1; }
+  .anatomy svg { height: auto; max-height: 310px; }
+  .chart svg { max-height: 300px; }
+}
+@media (max-width: 430px) {
+  .preset { grid-template-columns: 1fr auto; gap: 3px; padding-inline: 6px; }
+  .preset .symbol { display: none; }
+  .preset strong { font-size: .875rem; }
+  .preset small { font-size: .75rem; }
+}
+</style>
+</head>
+<body>
+<main id="lesson">
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#006858"/><path d="M6 17h5l3-6 4 10 3-6h5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Ventilator Academy
+      </div>
+      <button class="control" id="fullscreen" type="button">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H3v4m10-4h4v4m0 6v4h-4M3 13v4h4"/></svg>
+        <span>Fullscreen</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <header class="intro">
+      <p class="kicker">Lesson 1</p>
+      <h1>Pressure gradients and airflow</h1>
+      <p>Change alveolar pressure and see which way air moves with the airway open to the atmosphere.</p>
+    </header>
+
+    <fieldset class="preset-area">
+      <legend>Alveolar pressure <span class="subtitle">(cm H₂O)</span></legend>
+      <div class="presets">
+        <button class="preset" type="button" data-mode="equal" aria-label="Equal pressure, 0 centimeters of water" aria-pressed="true"><span class="symbol" aria-hidden="true">=</span><span><strong>Equal</strong><small>No net flow</small></span><span class="value" aria-hidden="true">0</span></button>
+        <button class="preset" type="button" data-mode="negative" aria-label="Negative alveolar pressure, minus 1 centimeter of water" aria-pressed="false"><span class="symbol" aria-hidden="true">−</span><span><strong>Negative</strong><small>Air flows in</small></span><span class="value" aria-hidden="true">−1</span></button>
+        <button class="preset" type="button" data-mode="positive" aria-label="Positive alveolar pressure, plus 1 centimeter of water" aria-pressed="false"><span class="symbol" aria-hidden="true">+</span><span><strong>Positive</strong><small>Air flows out</small></span><span class="value" aria-hidden="true">+1</span></button>
+      </div>
+    </fieldset>
+
+    <div class="animation-bar">
+      <div class="controls" aria-label="Animation controls">
+        <button class="control" id="play-toggle" type="button">Pause</button>
+        <button class="control" id="slow-toggle" type="button" aria-pressed="false">Slow · ¼ speed</button>
+        <button class="control" id="reset" type="button">Reset</button>
+      </div>
+      <p id="readout">Airway opening 0 · Alveoli 0 cm H₂O</p>
+    </div>
+
+    <div class="stage">
+      <section class="panel chart" aria-labelledby="chart-title">
+        <header>
+          <h2 id="chart-title">Airway opening pressure over time</h2>
+          <p class="subtitle">Pressure measured at the open mouth, relative to the atmosphere.</p>
+        </header>
+        <svg viewBox="0 0 480 256" role="img" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title">Airway opening pressure and time axes</title>
+          <desc id="plot-desc">The vertical axis is airway opening pressure in centimeters of water and the horizontal axis is time. A dashed horizontal line marks atmospheric zero.</desc>
+          <path d="M76 57H450 M76 84H450 M76 138H450 M76 165H450 M144 32V193 M213 32V193 M282 32V193 M351 32V193 M420 32V193" stroke="#e3ebed" fill="none"/>
+          <path d="M76 112H450" stroke="#087a72" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M76 32V193H450" stroke="#627b88" stroke-width="1.4" fill="none"/>
+          <path d="M70 57H76M70 84H76M70 112H76M70 138H76M70 165H76M76 193V199M144 193V199M213 193V199M282 193V199M351 193V199M420 193V199" stroke="#627b88" fill="none"/>
+          <g fill="#526a77" font-size="14" text-anchor="end">
+            <text x="64" y="62">+2</text><text x="64" y="89">+1</text><text x="64" y="117" fill="#006858" font-weight="700">0</text><text x="64" y="143">−1</text><text x="64" y="170">−2</text>
+          </g>
+          <g fill="#526a77" font-size="14" text-anchor="middle">
+            <text x="76" y="217">0</text><text x="144" y="217">1</text><text x="213" y="217">2</text><text x="282" y="217">3</text><text x="351" y="217">4</text><text x="420" y="217">5</text>
+            <text x="263" y="244" fill="#132b39">Time (s)</text>
+          </g>
+          <text transform="translate(23 115) rotate(-90)" fill="#132b39" font-size="14" text-anchor="middle">Pressure (cm H₂O)</text>
+          <rect x="296" y="89" width="153" height="22" rx="4" fill="#fff"/>
+          <text x="444" y="104" fill="#006858" text-anchor="end" font-size="14" font-weight="700">Atmospheric zero</text>
+        </svg>
+        <p class="chart-note"><span class="line-key" aria-hidden="true"></span><span>The dashed line marks the zero reference. There is no waveform in this lesson.</span></p>
+      </section>
+
+      <section class="panel anatomy" aria-labelledby="anatomy-title">
+        <header>
+          <h2 id="anatomy-title">Respiratory anatomy</h2>
+          <p class="subtitle">Follow the air particles through the open airway.</p>
+        </header>
+        <svg viewBox="0 0 480 320" role="img" aria-labelledby="body-title body-desc">
+          <title id="body-title">Transparent respiratory anatomy</title>
+          <desc id="body-desc">A translucent head and torso show the mouth, trachea, bronchi, paired lungs and diaphragm. Air particles illustrate direction.</desc>
+          <defs>
+            <linearGradient id="skin" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a3c7d7" stop-opacity=".24"/><stop offset="1" stop-color="#79a9be" stop-opacity=".06"/></linearGradient>
+            <radialGradient id="lung"><stop stop-color="#fbb0bc" stop-opacity=".76"/><stop offset="1" stop-color="#bf6584" stop-opacity=".44"/></radialGradient>
+          </defs>
+          <g fill="none" stroke="#a7c8d7" opacity=".14"><ellipse cx="240" cy="163" rx="101" ry="128"/><ellipse cx="240" cy="163" rx="118" ry="144"/></g>
+          <path d="M214 13C234 3 259 9 271 26C280 39 280 55 271 69L263 82V100C264 105 278 110 296 115C324 122 342 137 351 163L378 290Q384 314 363 314Q352 314 347 301L323 214L320 314H160L157 214L133 301Q128 314 117 314Q96 314 102 290L129 163C138 137 156 122 184 115C202 110 215 105 216 100V81L210 78Q203 75 203 66L203 62L196 59Q192 57 195 52L203 41Q203 23 214 13Z" fill="url(#skin)" stroke="#769bac" stroke-width="1.4"/>
+          <path d="M240 115V274M163 153Q195 128 235 150M245 150Q285 128 317 153M157 174Q191 150 235 174M245 174Q289 150 323 174M158 197Q194 174 235 197M245 197Q286 174 322 197M162 220Q197 200 235 220M245 220Q283 200 318 220M164 242Q198 224 234 241M246 241Q282 224 316 242" fill="none" stroke="#b9d0d9" stroke-width="2.4" opacity=".23"/>
+          <g id="left-lung">
+            <path d="M226 134C214 120 201 125 188 138C171 154 159 178 155 203C150 231 158 253 175 259Q194 266 221 252C231 242 233 223 231 203L229 155Q230 141 226 134Z" fill="url(#lung)" stroke="#f3a4bb" stroke-width="1.6"/>
+            <path d="M155 209Q188 206 228 167M160 238Q197 226 228 200" fill="none" stroke="#ffd4df" opacity=".36" stroke-width="1.4"/>
+          </g>
+          <g id="right-lung">
+            <path d="M253 134C266 120 279 125 292 138C309 154 321 179 325 203C330 232 321 252 304 259Q282 268 261 254C250 248 249 235 253 221Q257 204 251 195Q247 188 249 172L251 151Q249 141 253 134Z" fill="url(#lung)" stroke="#f3a4bb" stroke-width="1.6"/>
+            <path d="M325 222Q289 214 257 181" fill="none" stroke="#ffd4df" opacity=".36" stroke-width="1.4"/>
+          </g>
+          <path d="M204 65Q220 63 230 70Q240 77 240 99V152" fill="none" stroke="#75a7b9" stroke-width="13" stroke-linecap="round"/>
+          <path d="M240 151C234 163 216 168 202 186L187 213M240 151C247 163 265 168 279 186L294 213" fill="none" stroke="#75a7b9" stroke-width="11" stroke-linecap="round"/>
+          <path d="M204 65Q220 63 230 70Q240 77 240 99V151M240 151C234 163 216 168 202 186L187 213M240 151C247 163 265 168 279 186L294 213" fill="none" stroke="#27495a" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M202 185L181 191M214 174L204 161M188 211L170 222M279 185L300 191M266 174L276 161M293 211L311 222" fill="none" stroke="#96b7c0" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
+          <path d="M234 103H246M234 112H246M234 121H246M234 130H246M234 139H246" stroke="#b0cad5" opacity=".55" stroke-width="1.4"/>
+          <path id="diaphragm" d="M151 274 Q195 242 239 268 Q280 244 326 274" fill="none" stroke="#f1b986" stroke-width="3.5" stroke-linecap="round"/>
+          <defs>
+            <path id="stream-left" d="M176 64 L204 65 Q220 63 230 70 Q240 77 240 99 V151 C234 163 216 168 202 186 L187 213"/>
+            <path id="stream-right" d="M176 64 L204 65 Q220 63 230 70 Q240 77 240 99 V151 C247 163 265 168 279 186 L294 213"/>
+          </defs>
+          <g id="particles" aria-hidden="true"></g>
+          <g stroke="#91b1c0" stroke-width="1" fill="none" opacity=".9">
+            <path d="M198 69H139L125 59H80M248 126H314L328 112H401M264 169H338L351 157H401M166 219H131L117 229H73M312 271H349L362 281H421"/>
+          </g>
+          <g fill="#dbeaf0" font-size="15" font-weight="600">
+            <text x="80" y="52">Mouth</text><text x="401" y="105" text-anchor="end">Trachea</text><text x="401" y="150" text-anchor="end">Bronchi</text><text x="73" y="222">Lungs</text><text x="421" y="300" text-anchor="end">Diaphragm</text>
+          </g>
+        </svg>
+        <div class="anatomy-footer"><span id="flow-label">No net airflow</span><span id="motion-label">Lungs at the reference position</span></div>
+      </section>
+    </div>
+
+    <section class="explanation" aria-labelledby="state-title" aria-live="polite" aria-atomic="true">
+      <h2 id="state-title">Equal pressure</h2>
+      <p id="state-detail">The alveoli and the airway opening are both at atmospheric pressure. With no pressure gradient, there is no net airflow. Particle motion is local and balanced.</p>
+    </section>
+    <p class="footer">The pressure presets and anatomy motion are illustrative. The opening stays at 0 cm H₂O because it is open to the atmosphere. Real alveolar pressure changes throughout a breath. <a href="https://www.ncbi.nlm.nih.gov/books/NBK538183/">Physiology reference</a></p>
+    <noscript><p class="footer">Turn on JavaScript to run the animation and controls.</p></noscript>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const presets = {
+  equal: {
+    pressure: 0, pose: 0, title: "Equal pressure", flow: "No net airflow",
+    motion: "Lungs at the reference position",
+    detail: "The alveoli and the airway opening are both at atmospheric pressure. With no pressure gradient, there is no net airflow. Particle motion is local and balanced."
+  },
+  negative: {
+    pressure: -1, pose: 1, title: "Negative alveolar pressure", flow: "Airflow into the lungs",
+    motion: "Lungs expand · diaphragm descends",
+    detail: "During inspiration, the diaphragm contracts and descends. The lungs expand, lowering alveolar pressure below the pressure at the airway opening. Air moves from the opening into the alveoli."
+  },
+  positive: {
+    pressure: 1, pose: -1, title: "Positive alveolar pressure", flow: "Airflow out of the lungs",
+    motion: "Lungs recoil · diaphragm rises",
+    detail: "During quiet expiration, the diaphragm relaxes and rises as the lungs recoil. Alveolar pressure rises above the pressure at the airway opening, and air moves out."
+  }
+};
+
+const byId = id => document.getElementById(id);
+const lesson = byId("lesson");
+const playButton = byId("play-toggle");
+const slowButton = byId("slow-toggle");
+const fullscreenButton = byId("fullscreen");
+const presetButtons = [...document.querySelectorAll("[data-mode]")];
+const streams = ["stream-left", "stream-right"].map(id => {
+  const path = byId(id);
+  return { path, length: path.getTotalLength() };
+});
+const particles = Array.from({ length: 20 }, (_, index) => {
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("r", index % 4 === 0 ? "2.8" : "2.05");
+  byId("particles").append(circle);
+  return circle;
+});
+
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+let preset = presets.equal;
+let playing = !motionPreference.matches;
+let slow = false;
+let time = 0;
+let pose = 0;
+let frameId = null;
+let previousFrame = null;
+
+function paint() {
+  const pressureGradient = -preset.pressure; // P(opening) − P(alveoli), with the opening held at zero.
+  particles.forEach((circle, index) => {
+    const stream = streams[index % streams.length];
+    let progress;
+    if (pressureGradient === 0) {
+      const anchor = .15 + .76 * (Math.floor(index / 2) + .5) / (particles.length / 2);
+      progress = anchor + .009 * Math.sin(time * 2.8 + index * .65);
+    } else {
+      const offset = Math.floor(index / 2) / (particles.length / 2) + (index % 2) * .045;
+      const phase = offset + time * .49 * pressureGradient;
+      progress = phase - Math.floor(phase);
+    }
+    const point = stream.path.getPointAtLength(progress * stream.length);
+    circle.setAttribute("cx", point.x);
+    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1.3 : 1.3));
+    circle.setAttribute("fill", pressureGradient < 0 ? "#ffd5a0" : "#a5ffed");
+    circle.setAttribute("opacity", pressureGradient === 0 ? ".58" : Math.min(1, progress * 14, (1 - progress) * 14));
+  });
+
+  const scaleX = 1 + .062 * pose;
+  const scaleY = 1 + .09 * pose;
+  byId("left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
+  byId("right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
+  byId("diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 19 * pose} 239 ${268 + 5 * pose} Q280 ${244 + 19 * pose} 326 274`);
+}
+
+function animate(timestamp) {
+  const elapsed = previousFrame === null ? 0 : Math.min(.05, (timestamp - previousFrame) / 1000);
+  previousFrame = timestamp;
+  const step = elapsed * (slow ? .25 : 1);
+  time += step;
+  pose += (preset.pose - pose) * (1 - Math.exp(-4.2 * step));
+  paint();
+  frameId = requestAnimationFrame(animate);
+}
+
+function updatePlayback() {
+  playButton.textContent = playing ? "Pause" : "Play";
+  slowButton.setAttribute("aria-pressed", String(slow));
+  if (playing && frameId === null) {
+    frameId = requestAnimationFrame(animate);
+  } else if (!playing && frameId !== null) {
+    cancelAnimationFrame(frameId);
+    frameId = null;
+    previousFrame = null;
+  }
+}
+
+function selectPreset(mode) {
+  preset = presets[mode];
+  for (const button of presetButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+  }
+  byId("flow-label").textContent = preset.flow;
+  byId("motion-label").textContent = preset.motion;
+  byId("state-title").textContent = preset.title;
+  byId("state-detail").textContent = preset.detail;
+  const value = new Intl.NumberFormat("en", { signDisplay: "exceptZero" }).format(preset.pressure).replace("-", "−");
+  byId("readout").textContent = `Airway opening 0 · Alveoli ${value} cm H₂O`;
+  if (!playing && motionPreference.matches) pose = preset.pose;
+  paint();
+}
+
+presetButtons.forEach(button => {
+  button.addEventListener("click", () => selectPreset(button.dataset.mode));
+});
+playButton.addEventListener("click", () => {
+  playing = !playing;
+  updatePlayback();
+});
+slowButton.addEventListener("click", () => {
+  slow = !slow;
+  updatePlayback();
+});
+byId("reset").addEventListener("click", () => {
+  time = 0;
+  pose = 0;
+  previousFrame = null;
+  slow = false;
+  playing = !motionPreference.matches;
+  selectPreset("equal");
+  updatePlayback();
+});
+motionPreference.addEventListener("change", event => {
+  if (event.matches) {
+    playing = false;
+    pose = preset.pose;
+    paint();
+    updatePlayback();
+  }
+});
+
+function updateFullscreen() {
+  const active = document.fullscreenElement === lesson || lesson.classList.contains("presentation");
+  fullscreenButton.querySelector("span").textContent = active ? "Exit fullscreen" : "Fullscreen";
+}
+fullscreenButton.addEventListener("click", async () => {
+  if (document.fullscreenElement === lesson) {
+    await document.exitFullscreen();
+  } else if (lesson.classList.contains("presentation")) {
+    lesson.classList.remove("presentation");
+  } else {
+    try {
+      await lesson.requestFullscreen();
+    } catch {
+      lesson.classList.add("presentation");
+    }
+  }
+  updateFullscreen();
+});
+document.addEventListener("fullscreenchange", updateFullscreen);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && lesson.classList.contains("presentation")) {
+    lesson.classList.remove("presentation");
+    updateFullscreen();
+  }
+});
+
+selectPreset("equal");
+updatePlayback();
+</script>
+</body>
+</html>
