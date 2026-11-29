@@ -142,30 +142,38 @@ sub { font-size: .75em; }
   .peep-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #lesson-two .chart { padding-inline: 9px; }
 }
-.resistance-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 4px; }
-.resistance-diagram svg { height: auto; max-height: 208px; }
-.resistance-diagram .anatomy-footer { color: #b3ffed; font-weight: 750; }
-.resistance-diagram .anatomy-footer span:last-child { color: inherit; }
-.resistance-chart { gap: 12px; }
-.resistance-bars { display: grid; gap: 8px; margin-block: 4px; }
+.resistance-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.resistance-questions { margin-bottom: 11px; }
+.resistance-questions h2 { margin-bottom: 7px; }
+.question-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.question-list .control { min-height: 38px; text-align: left; }
+.question-answer { margin-top: 7px; padding: 8px 11px; border: 1px solid #b7d4cc; background: #e5f3ef; border-radius: 8px; line-height: 1.4; }
+.resistance-diagram svg { height: auto; max-height: 282px; }
+.resistance-diagram .anatomy-footer span:last-child { color: #b3ffed; font-weight: 750; }
+.resistance-chart { gap: 10px; }
+.resistance-bars { display: grid; gap: 8px; margin-block: auto; }
 .resistance-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: .95rem; }
 .resistance-bar-label strong { font-variant-numeric: tabular-nums; }
 .resistance-bar { display: flex; height: 20px; border-radius: 6px; overflow: hidden; background: #e6edef; }
 .resistance-base { width: 20%; background: #537283; }
 .resistance-gap { background: var(--accent); }
-.resistance-swatch { flex: 0 0 10px; height: 10px; background: var(--accent); border-radius: 2px; }
 .resistance-axis { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--muted); }
-.resistance-explanation { margin-top: 12px; padding: 15px; background: #fff; }
-.resistance-equation { color: var(--muted); margin-top: 5px; }
-.resistance-result { margin-top: 5px; font-size: clamp(1.25rem, 4vw, 1.85rem); font-variant-numeric: tabular-nums; }
+.resistance-total { padding: 8px 10px; background: #eff5f5; border-radius: 8px; }
+.resistance-equation { color: #385361; font-size: .8125rem; margin-top: 2px; }
+.resistance-result { margin-top: 4px; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .resistance-result strong { color: var(--accent); }
-.resistance-significance { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); line-height: 1.5; }
-.resistance-significance h3 { font-size: 1rem; margin: 0 0 4px; }
-.resistance-steps { padding-left: 1.25rem; margin: 6px 0 0; }
-.resistance-steps li + li { margin-top: 5px; }
+.resistance-stream { stroke-dasharray: 1 11; animation: resistance-inflow var(--flow-period, .7s) linear infinite; }
+@keyframes resistance-inflow { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) {
+  .resistance-stream { animation: none; }
+}
 @media (max-width: 740px) {
   .resistance-controls { grid-template-columns: 1fr; gap: 0; }
 }
+.question-list .control[aria-expanded="true"] { border-color: var(--accent); background: #e2f3ed; color: #07594e; }
+[data-question-focus="opening"] #resistance-mouth-marker,
+[data-question-focus="alveoli"] #resistance-alveolus-marker { stroke: #fff; stroke-width: 3; r: 7px; }
+[data-question-focus="gap"] .resistance-total { box-shadow: inset 0 0 0 1px var(--accent); }
 </style>
 </head>
 <body>
@@ -274,10 +282,10 @@ sub { font-size: .75em; }
             <path id="stream-right" d="M176 64 L204 65 Q220 63 230 70 Q240 77 240 99 V151 C247 163 265 168 279 186 L294 213"/>
           </defs>
           <g id="particles" aria-hidden="true"></g>
-          <g stroke="#91b1c0" stroke-width="1" fill="none" opacity=".9">
+          <g id="body-leaders" stroke="#91b1c0" stroke-width="1" fill="none" opacity=".9">
             <path d="M198 69H139L125 59H80M248 126H314L328 112H401M264 169H338L351 157H401M166 219H131L117 229H73M312 271H349L362 281H421"/>
           </g>
-          <g fill="#dbeaf0" font-size="15" font-weight="600">
+          <g id="body-labels" fill="#dbeaf0" font-size="15" font-weight="600">
             <text x="80" y="52">Mouth</text><text x="401" y="105" text-anchor="end">Trachea</text><text x="401" y="150" text-anchor="end">Bronchi</text><text x="73" y="222">Lungs</text><text x="421" y="300" text-anchor="end">Diaphragm</text>
           </g>
         </svg>
@@ -402,8 +410,21 @@ sub { font-size: .75em; }
     <header class="intro">
       <p class="kicker">Lesson 3</p>
       <h1 id="resistance-title">Resistive airway pressure</h1>
-      <p>How much extra pressure does it take to move air through the airways? Change the flow or the resistance and watch the gap between the airway opening and the alveoli.</p>
     </header>
+
+    <section class="resistance-questions" aria-labelledby="resistance-questions-title">
+      <h2 id="resistance-questions-title">Follow the questions in order</h2>
+      <div class="question-list">
+        <button class="control" type="button" data-question="0" aria-expanded="false" aria-controls="resistance-answer">1. Where is airway pressure measured?</button>
+        <button class="control" type="button" data-question="1" aria-expanded="false" aria-controls="resistance-answer">2. Where is alveolar pressure?</button>
+        <button class="control" type="button" data-question="2" aria-expanded="false" aria-controls="resistance-answer">3. Why does air move in?</button>
+        <button class="control" type="button" data-question="3" aria-expanded="false" aria-controls="resistance-answer">4. What is the pressure gap?</button>
+        <button class="control" type="button" data-question="4" aria-expanded="false" aria-controls="resistance-answer">5. What if the airway narrows?</button>
+        <button class="control" type="button" data-question="5" aria-expanded="false" aria-controls="resistance-answer">6. What happens when flow stops?</button>
+        <button class="control" type="button" data-question="6" aria-expanded="false" aria-controls="resistance-answer">7. Why does it matter?</button>
+      </div>
+      <div id="resistance-answer" class="question-answer" aria-live="polite" aria-atomic="true" hidden></div>
+    </section>
 
     <div class="resistance-controls">
       <fieldset class="preset-area">
@@ -424,61 +445,55 @@ sub { font-size: .75em; }
       </fieldset>
     </div>
 
-    <div class="stage resistance-stage">
+    <div class="stage">
       <section class="panel anatomy resistance-diagram" aria-labelledby="resistance-diagram-title">
-        <header><h2 id="resistance-diagram-title">Where the pressures are measured</h2><p class="subtitle">The tube narrows as you increase resistance.</p></header>
-        <svg viewBox="0 0 460 175" role="img" aria-labelledby="resistance-art-title resistance-art-description">
-          <title id="resistance-art-title">Breathing tube and lungs with two pressure readings</title>
-          <desc id="resistance-art-description">One pressure reading is at the tube inlet. The other is inside an alveolus. The tube narrows as resistance increases. Arrows show inward airflow when flow is selected.</desc>
-          <path d="M352 75C339 57 325 66 314 87C300 111 300 135 314 145C324 152 342 149 353 141C362 134 362 119 360 107L358 88Q358 79 352 75ZM381 75C394 57 408 66 419 87C433 111 433 135 419 145C409 152 391 149 380 141C371 134 371 119 373 107L375 88Q375 79 381 75Z" fill="#b46b87" fill-opacity=".56" stroke="#f2a9bf" stroke-width="1.7"/>
-          <path d="M278 106H358Q367 106 367 96V88M367 102Q365 113 348 119L332 130M367 102Q370 114 387 119L401 130" fill="none" stroke="#80b7c8" stroke-width="5" stroke-linecap="round"/>
-          <path id="resistance-tube-shape" fill="#244958" stroke="#91bdca" stroke-width="1.7"/>
-          <ellipse cx="44" cy="106" rx="5" ry="18" fill="#0c2634" stroke="#91bdca" stroke-width="1.6"/>
-          <path id="resistance-flow-arrows" d="M87 101L94 106L87 111M140 101L147 106L140 111M193 101L200 106L193 111M246 101L253 106L246 111" fill="none" stroke="#9affdf" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" visibility="hidden"/>
-          <circle cx="401" cy="130" r="9" fill="#733951" stroke="#ffd5df" stroke-width="1.7"/>
-          <path d="M52 91V63H34M402 119V63H423" fill="none" stroke="#b5cfd9" stroke-width="1.1"/>
-          <circle cx="52" cy="91" r="2.7" fill="#c2f3e8"/>
-          <g fill="#e2edf2" font-size="15" font-weight="600">
-            <text x="23" y="26">Airway opening</text><text x="437" y="26" text-anchor="end">Inside an alveolus</text>
-          </g>
-          <g fill="#fff" font-size="21" font-weight="750">
-            <text id="resistance-diagram-opening" x="23" y="50">5 cm H₂O</text><text x="437" y="50" text-anchor="end">5 cm H₂O</text>
-          </g>
-        </svg>
+        <header><h2 id="resistance-diagram-title">Where the pressures are measured</h2></header>
+        <div id="resistance-anatomy-picture"></div>
         <div class="anatomy-footer"><span id="resistance-diagram-flow">No airflow</span></div>
       </section>
       <section class="panel chart resistance-chart" aria-labelledby="resistance-chart-title">
-        <header><h2 id="resistance-chart-title">Pressure at two points</h2><p class="subtitle">Both readings are measured relative to the atmosphere.</p></header>
+        <header><h2 id="resistance-chart-title">Compare the pressures</h2></header>
         <div class="resistance-bars">
-          <div class="resistance-bar-label"><span>At the airway opening</span><strong id="resistance-opening">5 cm H₂O</strong></div>
+          <div class="resistance-bar-label"><span>Airway opening</span><strong id="resistance-opening">5 cm H₂O</strong></div>
           <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span><span id="resistance-gap-fill" class="resistance-gap"></span></div>
           <div class="resistance-bar-label"><span>Inside the alveoli</span><strong>5 cm H₂O</strong></div>
           <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span></div>
           <div class="resistance-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
         </div>
-        <p class="chart-note"><span class="resistance-swatch" aria-hidden="true"></span><span>The green segment is the extra pressure needed to move air through the airways.</span></p>
+        <div class="resistance-total">
+          <h2>Resistive pressure gap</h2>
+          <p class="resistance-equation">Flow × airway resistance</p>
+          <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
+        </div>
       </section>
     </div>
 
-    <section class="panel resistance-explanation" aria-labelledby="resistance-gap-title">
-      <h2 id="resistance-gap-title">Resistive pressure difference</h2>
-      <p class="resistance-equation">Flow × airway resistance</p>
-      <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
-      <div class="resistance-significance" aria-live="polite" aria-atomic="true">
-        <h3 id="resistance-why-title">No flow, no resistive pressure difference</h3>
-        <p id="resistance-why">Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary.</p>
-      </div>
-    </section>
-
-    <section class="explanation" aria-labelledby="resistance-try">
-      <h2 id="resistance-try">Try one change at a time</h2>
-      <ol class="resistance-steps">
-        <li><strong>Start flow.</strong> With resistance at 20, choose flow 0.25 L/s. The pressure gap becomes 5 cm H₂O.</li>
-        <li><strong>Increase resistance.</strong> Keep flow at 0.25 L/s and select resistance 40. The gap doubles to 10 cm H₂O. The same airflow needs more pressure through a more resistant airway.</li>
-        <li><strong>Stop flow.</strong> Keep resistance at 40 and select flow 0. The gap disappears. Both pressure readings are back at 5 cm H₂O in this example.</li>
-      </ol>
-    </section>
-    <p class="footer">The model holds alveolar pressure at 5 cm H₂O for each snapshot, starting from the PEEP 5 example in Lesson 2. This isolates the pressure difference due to resistance at that instant. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8360707/">Respiratory mechanics reference</a></p>
+    <template id="resistance-anatomy-overlay">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g id="resistance-overlay">
+          <path id="resistance-constriction" fill="#e9af78" fill-opacity=".85"/>
+          <g id="resistance-flow-particles" fill="none" stroke="#a5ffed" stroke-width="3.2" stroke-linecap="round" visibility="hidden">
+            <path class="resistance-stream" d="M176 64L204 65Q220 63 230 70Q240 77 240 99V151"/>
+            <path class="resistance-stream" d="M240 151C234 163 216 168 202 186L187 213M240 151C247 163 265 168 279 186L294 213"/>
+          </g>
+          <g fill="none" stroke="#c0d6df" stroke-width="1.2">
+            <path d="M205 65H153L141 50H39"/>
+            <path d="M294 213H343L355 198H442"/>
+          </g>
+          <g fill="#dbeaf0" font-size="15" font-weight="650">
+            <text x="39" y="25">Airway opening</text>
+            <text x="442" y="173" text-anchor="end">Inside an alveolus</text>
+          </g>
+          <g fill="#fff" font-size="19" font-weight="750">
+            <text id="resistance-diagram-opening" x="39" y="45">5 cm H₂O</text>
+            <text x="442" y="193" text-anchor="end">5 cm H₂O</text>
+          </g>
+          <circle id="resistance-mouth-marker" cx="205" cy="65" r="3.2" fill="#a5ffed"/>
+          <circle id="resistance-alveolus-marker" cx="294" cy="213" r="6" fill="none" stroke="#ffd1dd" stroke-width="2"/>
+        </g>
+      </svg>
+    </template>
+    <p class="footer">Model snapshots at an alveolar pressure of 5 cm H₂O. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8360707/">Physiology reference</a></p>
   </section>
 </main>
 
@@ -680,15 +695,20 @@ const peepMotion = {
   particleShift: 0
 };
 
-const diagram = lessonOne.querySelector(".anatomy svg").cloneNode(true);
-const originalIds = [...diagram.querySelectorAll("[id]")];
-const clonedIds = new Map(originalIds.map(element => [element.id, "peep-" + element.id]));
-for (const element of originalIds) element.id = clonedIds.get(element.id);
-for (const element of diagram.querySelectorAll("[fill]")) {
-  const match = /^url\(#(.+)\)$/.exec(element.getAttribute("fill"));
-  if (match && clonedIds.has(match[1])) element.setAttribute("fill", `url(#${clonedIds.get(match[1])})`);
+function cloneAnatomy(prefix) {
+  const diagram = lessonOne.querySelector(".anatomy svg").cloneNode(true);
+  const originalIds = [...diagram.querySelectorAll("[id]")];
+  const clonedIds = new Map(originalIds.map(element => [element.id, prefix + "-" + element.id]));
+  for (const element of originalIds) element.id = clonedIds.get(element.id);
+  for (const element of diagram.querySelectorAll("[fill]")) {
+    const match = /^url\(#(.+)\)$/.exec(element.getAttribute("fill"));
+    if (match && clonedIds.has(match[1])) element.setAttribute("fill", `url(#${clonedIds.get(match[1])})`);
+  }
+  diagram.setAttribute("aria-labelledby", `${prefix}-body-title ${prefix}-body-desc`);
+  return diagram;
 }
-diagram.setAttribute("aria-labelledby", "peep-body-title peep-body-desc");
+
+const diagram = cloneAnatomy("peep");
 byId("peep-anatomy-picture").append(diagram);
 byId("peep-body-desc").textContent = "The lungs enlarge as end-expiratory pressure rises. Particles show brief airflow when a pressure difference is present.";
 const peepParticles = [...byId("peep-particles").children];
@@ -865,31 +885,47 @@ motionPreference.addEventListener("change", event => {
 const lessonThree = byId("lesson-three");
 const flowButtons = [...document.querySelectorAll("[data-resistive-flow]")];
 const resistanceButtons = [...document.querySelectorAll("[data-airway-resistance]")];
+const questionButtons = [...document.querySelectorAll("[data-question]")];
+const answerPanel = byId("resistance-answer");
 const snapshotAlveolarPressure = 5;
 const maxSnapshotPressure = 25;
 let snapshotFlow = 0;
 let airwayResistance = 20;
+let activeQuestion = null;
+
+const resistanceAnatomy = cloneAnatomy("resistance");
+for (const id of ["resistance-body-leaders", "resistance-body-labels", "resistance-particles"]) {
+  resistanceAnatomy.querySelector(`#${id}`).remove();
+}
+resistanceAnatomy.querySelector("#resistance-body-desc").textContent =
+  "A transparent body shows the airway opening at the mouth, the trachea, and the lungs. Markers identify the airway opening and a point inside an alveolus.";
+resistanceAnatomy.append(byId("resistance-anatomy-overlay").content.querySelector("g").cloneNode(true));
+byId("resistance-anatomy-picture").append(resistanceAnatomy);
+
+const resistanceQuestions = [
+  { flow: 0, resistance: 20, focus: "opening", answer: "At the airway opening, where the ventilator delivers air. The reading is 5 cm H₂O above room pressure." },
+  { flow: 0, resistance: 20, focus: "alveoli", answer: "Inside the tiny air sacs. At PEEP 5, both readings are 5 cm H₂O, so air is still." },
+  { flow: .25, resistance: 20, answer: "The ventilator raises the opening pressure to 10 while the alveoli are still at 5. Air moves toward the lower pressure." },
+  { flow: .25, resistance: 20, focus: "gap", answer: "The gap is 10 − 5 = 5 cm H₂O. That extra pressure moves air through the airway’s resistance." },
+  { flow: .25, resistance: 40, answer: "The same flow now needs 15 at the opening. The alveoli stay at 5, so the pressure gap doubles to 10." },
+  { flow: 0, resistance: 40, focus: "gap", answer: "The airway is still narrow. With no flow, the gap is zero and both pressures read 5." },
+  { flow: .25, resistance: 40, focus: "opening", answer: "The ventilator reading can rise from 10 to 15 while alveolar pressure stays at 5. The reading alone cannot tell you whether alveolar pressure rose." }
+];
 
 function showResistance() {
   const gap = snapshotFlow * airwayResistance;
   const opening = `${snapshotAlveolarPressure + gap} cm H₂O`;
   byId("resistance-opening").textContent = opening;
   byId("resistance-diagram-opening").textContent = opening;
-  const tubeHalfWidth = { 10: 18, 20: 12, 40: 7 }[airwayResistance]; // schematic, not a diameter calculation
-  const tubeTop = 106 - tubeHalfWidth;
-  const tubeBottom = 106 + tubeHalfWidth;
-  byId("resistance-tube-shape").setAttribute("d", `M44 88H92Q115 88 132 ${tubeTop}H211Q228 ${tubeTop} 251 88H278V124H251Q228 124 211 ${tubeBottom}H132Q115 ${tubeBottom} 92 124H44Z`);
-  byId("resistance-flow-arrows").setAttribute("visibility", snapshotFlow > 0 ? "visible" : "hidden");
-  byId("resistance-diagram-flow").textContent = snapshotFlow > 0 ? `Air flows toward the alveoli · ${snapshotFlow} L/s` : "No airflow";
+  const pinch = { 10: 0, 20: 2, 40: 4 }[airwayResistance]; // Illustrative airway narrowing.
+  byId("resistance-constriction").setAttribute("d", pinch ? `M234 110Q${234 + pinch * 2} 124 234 139ZM246 110Q${246 - pinch * 2} 124 246 139Z` : "");
+  const airflow = byId("resistance-flow-particles");
+  airflow.setAttribute("visibility", snapshotFlow > 0 ? "visible" : "hidden");
+  airflow.style.setProperty("--flow-period", snapshotFlow > .25 ? ".34s" : ".68s");
+  byId("resistance-diagram-flow").textContent = snapshotFlow > 0 ? `Airflow in · ${snapshotFlow} L/s` : "No airflow";
   byId("resistance-gap-fill").style.width = `${100 * gap / maxSnapshotPressure}%`;
   byId("resistance-factors").textContent = `${snapshotFlow} × ${airwayResistance}`;
   byId("resistance-product").textContent = gap;
-  byId("resistance-why-title").textContent = gap === 0
-    ? "No flow, no resistive pressure difference"
-    : `${gap} cm H₂O is needed across the airways`;
-  byId("resistance-why").textContent = gap === 0
-    ? "Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary."
-    : `The opening needs ${snapshotAlveolarPressure + gap} cm H₂O to keep ${snapshotFlow} L/s flowing toward alveoli at 5 cm H₂O. With more resistance at the same flow, or faster flow at the same resistance, the gap grows.`;
   for (const button of flowButtons) {
     button.setAttribute("aria-pressed", String(Number(button.dataset.resistiveFlow) === snapshotFlow));
   }
@@ -898,16 +934,38 @@ function showResistance() {
   }
 }
 
+function showResistanceQuestion(index) {
+  const question = resistanceQuestions[index];
+  activeQuestion = question ? index : null;
+  for (const button of questionButtons) {
+    button.setAttribute("aria-expanded", String(Number(button.dataset.question) === activeQuestion));
+  }
+  answerPanel.hidden = !question;
+  answerPanel.textContent = question?.answer ?? "";
+  lessonThree.dataset.questionFocus = question?.focus ?? "";
+  if (question) {
+    snapshotFlow = question.flow;
+    airwayResistance = question.resistance;
+  }
+  showResistance();
+}
+
+for (const button of questionButtons) {
+  button.addEventListener("click", () => {
+    const index = Number(button.dataset.question);
+    showResistanceQuestion(index === activeQuestion ? null : index);
+  });
+}
 for (const button of flowButtons) {
   button.addEventListener("click", () => {
     snapshotFlow = Number(button.dataset.resistiveFlow);
-    showResistance();
+    showResistanceQuestion(null);
   });
 }
 for (const button of resistanceButtons) {
   button.addEventListener("click", () => {
     airwayResistance = Number(button.dataset.airwayResistance);
-    showResistance();
+    showResistanceQuestion(null);
   });
 }
 showResistance();
