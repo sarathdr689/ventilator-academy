@@ -121,6 +121,19 @@ sub { font-size: .75em; }
 .alveolar-line { stroke: #914269; stroke-dasharray: 5 4; }
 .flow-line { stroke: #315fa8; }
 #peep-flow-label { color: #b3ffed; font-weight: 750; }
+.lung-volume { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; margin-bottom: 12px; }
+.volume-header, .volume-key { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+.volume-header p { font-weight: 750; font-variant-numeric: tabular-nums; }
+.volume-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #e6edef; margin-block: 8px; }
+.volume-track span:first-child { background: #537283; }
+.volume-track span:last-child { background: var(--accent); }
+.volume-key { color: #3d5866; font-size: .875rem; }
+.volume-key span { display: inline-flex; align-items: center; gap: 5px; }
+.volume-key i { width: 9px; height: 9px; border-radius: 2px; background: #537283; }
+.volume-key span:last-child i { background: var(--accent); }
+.volume-significance { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.45; }
+.volume-significance h3 { margin: 0; font-size: 1rem; }
+.volume-significance p { margin-top: 2px; }
 .peep-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
 .peep-values > div { padding: 9px 10px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
 .peep-values dt { font-weight: 700; font-size: .875rem; color: var(--muted); }
@@ -277,6 +290,21 @@ sub { font-size: .75em; }
       </div>
       <p id="peep-time" class="subtitle">At equilibrium</p>
     </div>
+    <section class="lung-volume" aria-labelledby="lung-volume-title">
+      <div class="volume-header">
+        <h2 id="lung-volume-title">Air left in the lungs</h2>
+        <p><span id="lung-volume-label">End-expiratory volume</span> <span id="lung-volume-current">2.50 L</span></p>
+      </div>
+      <div class="volume-track" aria-hidden="true"><span id="lung-volume-frc-fill"></span><span id="lung-volume-extra-fill"></span></div>
+      <div class="volume-key">
+        <span><i aria-hidden="true"></i> FRC at zero PEEP <b id="lung-volume-frc">2.50 L</b></span>
+        <span><i aria-hidden="true"></i> Extra volume from PEEP <b id="lung-volume-extra">+0 mL</b></span>
+      </div>
+      <div class="volume-significance" aria-live="polite" aria-atomic="true">
+        <h3 id="peep-significance-title">Why PEEP 0 matters</h3>
+        <p id="peep-significance-detail">At zero PEEP, the lungs still contain 2.50 L after a relaxed exhalation. This is the model’s FRC and the reference for any extra volume.</p>
+      </div>
+    </section>
     <div class="stage">
       <section class="panel chart peep-chart" aria-labelledby="peep-chart-title">
         <header>
@@ -322,7 +350,7 @@ sub { font-size: .75em; }
           <p class="subtitle">The passive lung settles at a larger volume as PEEP rises.</p>
         </header>
         <div id="peep-anatomy-picture"></div>
-        <div class="anatomy-footer"><span id="peep-flow-label">No net airflow</span><span id="peep-volume">Volume above zero-PEEP baseline: 0 mL</span></div>
+        <div class="anatomy-footer"><span id="peep-flow-label">No net airflow</span></div>
       </section>
     </div>
     <dl class="peep-values" aria-label="Current model values">
@@ -331,11 +359,19 @@ sub { font-size: .75em; }
       <div><dt>Pressure gradient</dt><dd><span id="peep-gradient">0.0</span> cm H₂O</dd></div>
       <div><dt>Airflow</dt><dd><span id="peep-flow">0.00</span> L/s</dd></div>
     </dl>
+    <section class="explanation" aria-labelledby="peep-frc-title">
+      <h2 id="peep-frc-title">What is functional residual capacity?</h2>
+      <p>Functional residual capacity (FRC) is the air left in the lungs after a normal, relaxed exhalation. End-expiratory lung volume (EELV) is the air left at the end of exhalation at the selected PEEP. In this model, EELV equals FRC plus the extra volume held by PEEP.</p>
+    </section>
     <section class="explanation" aria-labelledby="peep-principle">
       <h2 id="peep-principle">Equal pressures mean zero flow</h2>
-      <p>Raising PEEP briefly drives air in. Lowering it briefly lets air out. Once airway opening and alveolar pressures match, the pressure gradient and flow are zero, even at a positive baseline.</p>
+      <p>Raising PEEP briefly drives air in and increases lung volume. Lowering it briefly lets air out. Once the pressures match, flow stops and the lung stays at its new resting volume.</p>
     </section>
-    <p class="footer">This is an illustrative pressure step in a passive, single-compartment model with an open airway and no gas trapping. The presets are teaching values. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6639048/">Physiology reference</a></p>
+    <section class="explanation" aria-labelledby="peep-clinical-title">
+      <h2 id="peep-clinical-title">Why the extra volume matters</h2>
+      <p>In patients, PEEP can help keep some lung units open at the end of exhalation, which may improve oxygenation. Extra volume can also come from stretching units that were already open. The simulator shows that stretching effect using fixed compliance. The extra volume alone cannot tell you how much lung was recruited.</p>
+    </section>
+    <p class="footer">The model uses an example FRC of 2.50 L and a fixed compliance of 50 mL/cm H₂O. Actual lung volumes and responses to PEEP vary. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10723770/">Research on lung recruitment and PEEP</a></p>
   </section>
 </main>
 
@@ -521,6 +557,10 @@ const peepReplay = byId("peep-replay");
 const duration = 8;
 const resistance = 20; // cm H₂O per L/s
 const compliance = .05; // L per cm H₂O
+const functionalResidualCapacity = 2.5; // L, illustrative baseline
+const fullVolumeScale = functionalResidualCapacity + Math.max(...peepButtons.map(button => Number(button.dataset.peep))) * compliance;
+byId("lung-volume-frc-fill").style.width = `${100 * functionalResidualCapacity / fullVolumeScale}%`;
+byId("lung-volume-frc").textContent = `${functionalResidualCapacity.toFixed(2)} L`;
 const timeConstant = resistance * compliance;
 const peepMotion = {
   step: { previous: 0, target: 0, startAlveolar: 0 },
@@ -603,7 +643,11 @@ function showPeepValues() {
   byId("peep-alveolar").textContent = alveolar.toFixed(1);
   byId("peep-gradient").textContent = (Math.abs(gradient) < .05 ? 0 : gradient).toFixed(1);
   byId("peep-flow").textContent = (Math.abs(flow) < .005 ? 0 : flow).toFixed(2);
-  byId("peep-volume").textContent = `Volume above zero-PEEP baseline: ${Math.round(alveolar * compliance * 1000)} mL`;
+  const extraVolume = alveolar * compliance;
+  byId("lung-volume-label").textContent = elapsed >= duration ? "End-expiratory volume" : "Current lung volume";
+  byId("lung-volume-current").textContent = `${(functionalResidualCapacity + extraVolume).toFixed(2)} L`;
+  byId("lung-volume-extra").textContent = `+${Math.round(extraVolume * 1000)} mL`;
+  byId("lung-volume-extra-fill").style.width = `${100 * extraVolume / fullVolumeScale}%`;
   byId("peep-flow-label").textContent = flow > .005 ? "Airflow into the lungs" : flow < -.005 ? "Airflow out of the lungs" : "No net airflow";
   byId("peep-time").textContent = elapsed >= duration ? "At equilibrium" : `${elapsed.toFixed(1)} s after PEEP change`;
   drawPeepPlot(step, elapsed);
@@ -640,6 +684,21 @@ function syncPeepPlayback() {
 function updatePeepScene() {
   for (const button of peepButtons) {
     button.setAttribute("aria-pressed", String(Number(button.dataset.peep) === peepMotion.step.target));
+  }
+  const { target } = peepMotion.step;
+  const extra = target * compliance;
+  const total = `${(functionalResidualCapacity + extra).toFixed(2)} L`;
+  const extraMl = `${Math.round(extra * 1000)} mL`;
+  const significance = {
+    0: `At zero PEEP, the lungs still contain ${total} after a relaxed exhalation. This is the model’s FRC and the reference for any extra volume.`,
+    5: `At equilibrium, the lungs hold ${extraMl} above FRC (${total} total). Airflow has stopped, and PEEP maintains the higher resting volume.`,
+    10: `At equilibrium, the lungs hold ${extraMl} above FRC (${total} total). That’s twice the added volume at PEEP 5 because compliance is fixed in this model.`
+  };
+  const heading = byId("peep-significance-title");
+  const title = `Why PEEP ${target} matters`;
+  if (heading.textContent !== title) {
+    heading.textContent = title;
+    byId("peep-significance-detail").textContent = significance[target];
   }
   showPeepValues();
   syncPeepPlayback();
