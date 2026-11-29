@@ -143,11 +143,16 @@ sub { font-size: .75em; }
   #lesson-two .chart { padding-inline: 9px; }
 }
 .resistance-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.resistance-questions { margin-bottom: 11px; }
-.resistance-questions h2 { margin-bottom: 7px; }
-.question-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.question-list .control { min-height: 38px; text-align: left; }
-.question-answer { margin-top: 7px; padding: 8px 11px; border: 1px solid #b7d4cc; background: #e5f3ef; border-radius: 8px; line-height: 1.4; }
+.resistance-questions { margin-bottom: 12px; padding: 14px 16px; background: #fff; }
+.question-header { display: flex; align-items: stretch; justify-content: space-between; flex-wrap: wrap; gap: 9px 18px; }
+.question-heading { align-self: center; flex: 1 1 300px; }
+.question-heading h2 { font-size: clamp(1.15rem, 2.5vw, 1.5rem); margin-top: 4px; }
+.question-heading h2:focus { outline: none; }
+.question-actions { display: flex; align-self: center; flex-wrap: wrap; gap: 6px; }
+.question-actions button:disabled { cursor: default; opacity: .48; }
+.control.question-primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+.control.question-primary:hover { background: #005347; }
+.question-answer { margin-top: 10px; padding: 8px 11px; border-left: 3px solid var(--accent); background: #e5f3ef; border-radius: 5px; line-height: 1.45; }
 .resistance-diagram svg { height: auto; max-height: 282px; }
 .resistance-diagram .anatomy-footer span:last-child { color: #b3ffed; font-weight: 750; }
 .resistance-chart { gap: 10px; }
@@ -170,7 +175,6 @@ sub { font-size: .75em; }
 @media (max-width: 740px) {
   .resistance-controls { grid-template-columns: 1fr; gap: 0; }
 }
-.question-list .control[aria-expanded="true"] { border-color: var(--accent); background: #e2f3ed; color: #07594e; }
 [data-question-focus="opening"] #resistance-mouth-marker,
 [data-question-focus="alveoli"] #resistance-alveolus-marker { stroke: #fff; stroke-width: 3; r: 7px; }
 [data-question-focus="gap"] .resistance-total { box-shadow: inset 0 0 0 1px var(--accent); }
@@ -412,17 +416,17 @@ sub { font-size: .75em; }
       <h1 id="resistance-title">Resistive airway pressure</h1>
     </header>
 
-    <section class="resistance-questions" aria-labelledby="resistance-questions-title">
-      <h2 id="resistance-questions-title">Follow the questions in order</h2>
-      <div class="question-list">
-        <button class="control" type="button" data-question="0" aria-expanded="false" aria-controls="resistance-answer">1. Where is airway pressure measured?</button>
-        <button class="control" type="button" data-question="1" aria-expanded="false" aria-controls="resistance-answer">2. Where is alveolar pressure?</button>
-        <button class="control" type="button" data-question="2" aria-expanded="false" aria-controls="resistance-answer">3. Why does air move in?</button>
-        <button class="control" type="button" data-question="3" aria-expanded="false" aria-controls="resistance-answer">4. What decides how much air flows?</button>
-        <button class="control" type="button" data-question="4" aria-expanded="false" aria-controls="resistance-answer">5. What is the pressure gap?</button>
-        <button class="control" type="button" data-question="5" aria-expanded="false" aria-controls="resistance-answer">6. What if the airway narrows?</button>
-        <button class="control" type="button" data-question="6" aria-expanded="false" aria-controls="resistance-answer">7. What happens when flow stops?</button>
-        <button class="control" type="button" data-question="7" aria-expanded="false" aria-controls="resistance-answer">8. Why does it matter?</button>
+    <section class="panel resistance-questions" aria-labelledby="resistance-question-title">
+      <div class="question-header">
+        <div class="question-heading">
+          <p class="kicker" id="resistance-question-progress">Question 1 of 8</p>
+          <h2 id="resistance-question-title" tabindex="-1" aria-describedby="resistance-question-progress">Where does the ventilator measure pressure?</h2>
+        </div>
+        <div class="question-actions" aria-label="Question controls">
+          <button class="control" id="resistance-back" type="button" disabled>Back</button>
+          <button class="control" id="resistance-reveal" type="button" aria-expanded="false" aria-controls="resistance-answer">Show answer</button>
+          <button class="control question-primary" id="resistance-next" type="button">Next</button>
+        </div>
       </div>
       <div id="resistance-answer" class="question-answer" aria-live="polite" aria-atomic="true" hidden></div>
     </section>
@@ -895,14 +899,18 @@ const lessonThree = byId("lesson-three");
 const flowButtons = [...document.querySelectorAll("[data-resistive-flow]")];
 const pressureGapButtons = [...document.querySelectorAll("[data-resistive-gap]")];
 const resistanceButtons = [...document.querySelectorAll("[data-airway-resistance]")];
-const questionButtons = [...document.querySelectorAll("[data-question]")];
+const questionTitle = byId("resistance-question-title");
+const questionProgress = byId("resistance-question-progress");
+const questionBack = byId("resistance-back");
+const questionNext = byId("resistance-next");
+const questionReveal = byId("resistance-reveal");
 const answerPanel = byId("resistance-answer");
 const snapshotAlveolarPressure = 5;
 const maxSnapshotPressure = 25;
 let snapshotFlow = 0;
 let snapshotPressureGap = null;
 let airwayResistance = 20;
-let activeQuestion = null;
+let activeQuestion = 0;
 
 const resistanceAnatomy = cloneAnatomy("resistance");
 for (const id of ["resistance-body-leaders", "resistance-body-labels", "resistance-particles"]) {
@@ -914,14 +922,14 @@ resistanceAnatomy.append(byId("resistance-anatomy-overlay").content.querySelecto
 byId("resistance-anatomy-picture").append(resistanceAnatomy);
 
 const resistanceQuestions = [
-  { flow: 0, resistance: 20, focus: "opening", answer: "At the airway opening, where the ventilator delivers air. The reading is 5 cm H₂O above room pressure." },
-  { flow: 0, resistance: 20, focus: "alveoli", answer: "Inside the tiny air sacs. At PEEP 5, both readings are 5 cm H₂O, so air is still." },
-  { flow: .25, resistance: 20, answer: "The ventilator raises the opening pressure to 10 while the alveoli are still at 5. Air moves toward the lower pressure." },
-  { gap: 10, resistance: 20, focus: "gap", answer: "A bigger pressure gap increases flow. Higher resistance reduces flow at the same gap. Keep the gap at 10 and change resistance from 20 to 40 to see flow halve." },
-  { flow: .25, resistance: 20, focus: "gap", answer: "The gap is 10 − 5 = 5 cm H₂O. That extra pressure moves air through the airway’s resistance." },
-  { flow: .25, resistance: 40, answer: "The same flow now needs 15 at the opening. The alveoli stay at 5, so the pressure gap doubles to 10." },
-  { flow: 0, resistance: 40, focus: "gap", answer: "The airway is still narrow. With no flow, the gap is zero and both pressures read 5." },
-  { flow: .25, resistance: 40, focus: "opening", answer: "The ventilator reading can rise from 10 to 15 while alveolar pressure stays at 5. The reading alone cannot tell you whether alveolar pressure rose." }
+  { title: "Where does the ventilator measure pressure?", flow: 0, resistance: 20, focus: "opening", answer: "A sensor connected to the breathing circuit reads pressure at the airway opening. The upstream marker shows that location." },
+  { title: "Where is alveolar pressure?", flow: 0, resistance: 20, focus: "alveoli", answer: "Inside the tiny air sacs. The model starts at PEEP 5, with both pressures at 5 and the air still." },
+  { title: "What makes air move into the lungs?", flow: .25, resistance: 20, answer: "Air moves in when pressure at the airway opening is higher than pressure in the alveoli." },
+  { title: "What decides how much air flows?", gap: 10, resistance: 20, focus: "gap", answer: "A bigger pressure gap drives more flow. At the same gap, higher resistance slows the flow. Try raising resistance from 20 to 40." },
+  { title: "Which part of the reading is resistive pressure?", flow: .25, resistance: 20, focus: "gap", answer: "It’s the green gap between airway and alveolar pressure. That extra pressure moves air through the airway’s resistance." },
+  { title: "What if the airway narrows but flow stays the same?", flow: .25, resistance: 40, answer: "It takes a bigger pressure gap to keep the same flow through a narrower airway. In the example, the opening pressure rises to 15 while the alveoli stay at 5." },
+  { title: "What goes to zero when flow stops?", flow: 0, resistance: 40, focus: "gap", answer: "The resistive gap goes to zero even if the airway is narrow. At zero flow, both readings are 5 in this model." },
+  { title: "Does a higher ventilator reading tell us the alveolar pressure rose?", flow: .25, resistance: 40, focus: "opening", answer: "The airway reading can rise because the resistive gap increased. The ventilator reads pressure at the airway opening, and the model supplies the pressure inside the alveoli." }
 ];
 
 function showResistance() {
@@ -956,40 +964,42 @@ function showResistance() {
   }
 }
 
-function showResistanceQuestion(index) {
-  const question = resistanceQuestions[index];
-  activeQuestion = question ? index : null;
-  for (const button of questionButtons) {
-    button.setAttribute("aria-expanded", String(Number(button.dataset.question) === activeQuestion));
-  }
-  answerPanel.hidden = !question;
-  answerPanel.textContent = question?.answer ?? "";
-  lessonThree.dataset.questionFocus = question?.focus ?? "";
-  snapshotPressureGap = question?.gap ?? null;
-  if (question) {
-    snapshotFlow = question.flow ?? snapshotFlow;
-    airwayResistance = question.resistance;
-  }
-  showResistance();
+function setResistanceAnswer(reveal) {
+  answerPanel.textContent = reveal ? resistanceQuestions[activeQuestion].answer : "";
+  answerPanel.hidden = !reveal;
+  questionReveal.setAttribute("aria-expanded", String(reveal));
+  questionReveal.textContent = reveal ? "Hide answer" : "Show answer";
 }
 
-for (const button of questionButtons) {
-  button.addEventListener("click", () => {
-    const index = Number(button.dataset.question);
-    showResistanceQuestion(index === activeQuestion ? null : index);
-  });
+function showResistanceQuestion(index, focus = false) {
+  activeQuestion = index;
+  const question = resistanceQuestions[index];
+  questionTitle.textContent = question.title;
+  questionProgress.textContent = `Question ${index + 1} of ${resistanceQuestions.length}`;
+  questionBack.disabled = index === 0;
+  questionNext.textContent = index === resistanceQuestions.length - 1 ? "Start again" : "Next";
+  setResistanceAnswer(false);
+  lessonThree.dataset.questionFocus = question.focus ?? "";
+  snapshotPressureGap = question.gap ?? null;
+  snapshotFlow = question.flow ?? 0;
+  airwayResistance = question.resistance;
+  showResistance();
+  if (focus) questionTitle.focus({ preventScroll: true });
 }
+
+questionBack.addEventListener("click", () => showResistanceQuestion(activeQuestion - 1, true));
+questionNext.addEventListener("click", () => showResistanceQuestion((activeQuestion + 1) % resistanceQuestions.length, true));
+questionReveal.addEventListener("click", () => setResistanceAnswer(answerPanel.hidden));
 for (const button of flowButtons) {
   button.addEventListener("click", () => {
     snapshotFlow = Number(button.dataset.resistiveFlow);
-    showResistanceQuestion(null);
+    showResistance();
   });
 }
 for (const button of resistanceButtons) {
   button.addEventListener("click", () => {
     airwayResistance = Number(button.dataset.airwayResistance);
-    if (snapshotPressureGap === null) showResistanceQuestion(null);
-    else showResistance();
+    showResistance();
   });
 }
 for (const button of pressureGapButtons) {
@@ -998,7 +1008,7 @@ for (const button of pressureGapButtons) {
     showResistance();
   });
 }
-showResistance();
+showResistanceQuestion(0);
 
 function showLesson() {
   const lessons = [
