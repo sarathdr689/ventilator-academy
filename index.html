@@ -99,6 +99,36 @@ sub { font-size: .75em; }
   .preset strong { font-size: .875rem; }
   .preset small { font-size: .75rem; }
 }
+[hidden] { display: none !important; }
+.lesson-nav { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 12px; }
+.lesson-nav a {
+  display: inline-flex; align-items: center; min-height: 39px; padding: 5px 10px;
+  background: #fff; border: 1px solid #bdccd1; border-radius: 8px; color: var(--ink);
+  text-decoration: none; font-size: .875rem; font-weight: 700;
+}
+.lesson-nav a[aria-current="page"] { border-color: var(--accent); background: #e4f3ee; color: #07594e; }
+.lesson-nav a:focus-visible { outline: 3px solid #007c72; outline-offset: 3px; }
+.peep-preset { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.peep-chart svg { max-height: 315px; }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 5px 13px; padding: 0; margin: 8px 0 5px; list-style: none; font-size: .8125rem; color: #385361; }
+.plot-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.plot-key { display: inline-block; width: 17px; border-top: 2px solid; }
+.airway-key { color: #007b69; }
+.alveolar-key { color: #914269; border-top-style: dashed; }
+.flow-key { color: #315fa8; }
+.airway-line, .alveolar-line, .flow-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.airway-line { stroke: #007b69; }
+.alveolar-line { stroke: #914269; stroke-dasharray: 5 4; }
+.flow-line { stroke: #315fa8; }
+#peep-flow-label { color: #b3ffed; font-weight: 750; }
+.peep-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.peep-values > div { padding: 9px 10px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+.peep-values dt { font-weight: 700; font-size: .875rem; color: var(--muted); }
+.peep-values dd { margin: 3px 0 0; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 540px) {
+  .peep-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #lesson-two .chart { padding-inline: 9px; }
+}
 </style>
 </head>
 <body>
@@ -116,7 +146,11 @@ sub { font-size: .75em; }
     </div>
   </header>
 
-  <div class="wrap">
+  <nav class="wrap lesson-nav" aria-label="Lessons">
+    <a href="#lesson-1" id="nav-one" aria-current="page">1 · Pressure &amp; airflow</a>
+    <a href="#lesson-2" id="nav-two">2 · PEEP</a>
+  </nav>
+  <div class="wrap" id="lesson-one">
     <header class="intro">
       <p class="kicker">Lesson 1</p>
       <h1>Pressure gradients and airflow</h1>
@@ -220,6 +254,89 @@ sub { font-size: .75em; }
     <p class="footer">The pressure presets and anatomy motion are illustrative. The opening stays at 0 cm H₂O because it is open to the atmosphere. Real alveolar pressure changes throughout a breath. <a href="https://www.ncbi.nlm.nih.gov/books/NBK538183/">Physiology reference</a></p>
     <noscript><p class="footer">Turn on JavaScript to run the animation and controls.</p></noscript>
   </div>
+  <section class="wrap" id="lesson-two" aria-labelledby="peep-title" hidden>
+    <header class="intro">
+      <p class="kicker">Lesson 2</p>
+      <h1 id="peep-title">PEEP and the pressure baseline</h1>
+      <p>Positive end-expiratory pressure (PEEP) is pressure maintained at the airway opening at the end of expiration. Change the baseline and watch the alveoli come to equilibrium.</p>
+    </header>
+    <fieldset class="preset-area">
+      <legend>Set PEEP <span class="subtitle">(cm H₂O)</span></legend>
+      <div class="presets">
+        <button class="preset peep-preset" type="button" data-peep="0" aria-pressed="true"><strong>0 cm H₂O</strong><small>Atmospheric baseline</small></button>
+        <button class="preset peep-preset" type="button" data-peep="5" aria-pressed="false"><strong>5 cm H₂O</strong></button>
+        <button class="preset peep-preset" type="button" data-peep="10" aria-pressed="false"><strong>10 cm H₂O</strong></button>
+      </div>
+    </fieldset>
+    <div class="animation-bar">
+      <div class="controls" aria-label="PEEP animation controls">
+        <button class="control" id="peep-play" type="button">Pause</button>
+        <button class="control" id="peep-slow" type="button" aria-pressed="false">Slow · ¼ speed</button>
+        <button class="control" id="peep-replay" type="button">Replay</button>
+        <button class="control" id="peep-reset" type="button">Reset</button>
+      </div>
+      <p id="peep-time" class="subtitle">At equilibrium</p>
+    </div>
+    <div class="stage">
+      <section class="panel chart peep-chart" aria-labelledby="peep-chart-title">
+        <header>
+          <h2 id="peep-chart-title">Pressure and flow after a PEEP change</h2>
+          <p class="subtitle">Positive flow is into the lungs. Negative flow is out.</p>
+        </header>
+        <ul class="plot-legend" aria-label="Chart key">
+          <li><span class="plot-key airway-key" aria-hidden="true"></span>Airway opening</li>
+          <li><span class="plot-key alveolar-key" aria-hidden="true"></span>Alveoli</li>
+          <li><span class="plot-key flow-key" aria-hidden="true"></span>Airflow</li>
+        </ul>
+        <svg viewBox="0 0 450 304" role="img" aria-labelledby="peep-plot-title peep-plot-desc">
+          <title id="peep-plot-title">Synchronized pressure and airflow plots</title>
+          <desc id="peep-plot-desc">The upper plot compares airway opening and alveolar pressure above atmospheric zero. The lower plot shows signed airflow over the same interval. The current values are provided below.</desc>
+          <rect x="48" y="23" width="380" height="104" rx="4" fill="#f3f7f7"/>
+          <rect x="48" y="168" width="380" height="92" rx="4" fill="#f3f7f7"/>
+          <path d="M48 23V127M143 23V127M238 23V127M333 23V127M428 23V127M48 168V260M143 168V260M238 168V260M333 168V260M428 168V260M48 39H428M48 81H428M48 177H428M48 251H428" fill="none" stroke="#d8e4e7"/>
+          <path d="M48 123H428M48 214H428" fill="none" stroke="#7d909a" stroke-dasharray="4 4"/>
+          <g fill="#385361" font-size="13">
+            <text x="48" y="15" font-weight="700">Pressure (cm H₂O)</text>
+            <text x="48" y="157" font-weight="700">Flow (L/s)</text>
+            <text x="39" y="44" text-anchor="end">10</text>
+            <text x="39" y="86" text-anchor="end">5</text>
+            <text x="39" y="128" text-anchor="end">0</text>
+            <text x="425" y="118" text-anchor="end">Atmospheric zero</text>
+            <text x="39" y="182" text-anchor="end">+0.5</text>
+            <text x="39" y="219" text-anchor="end">0</text>
+            <text x="39" y="256" text-anchor="end">−0.5</text>
+            <text x="238" y="298" text-anchor="middle">Time after change (s)</text>
+          </g>
+          <g fill="#385361" font-size="13" text-anchor="middle">
+            <text x="48" y="279">0</text><text x="143" y="279">2</text><text x="238" y="279">4</text><text x="333" y="279">6</text><text x="428" y="279">8</text>
+          </g>
+          <path id="peep-airway-path" class="airway-line"/>
+          <path id="peep-alveolar-path" class="alveolar-line"/>
+          <path id="peep-flow-path" class="flow-line"/>
+          <path id="peep-cursor" fill="none" stroke="#365260" stroke-opacity=".5"/>
+        </svg>
+      </section>
+      <section class="panel anatomy" id="peep-anatomy" aria-labelledby="peep-anatomy-title">
+        <header>
+          <h2 id="peep-anatomy-title">End-expiratory lung volume</h2>
+          <p class="subtitle">The passive lung settles at a larger volume as PEEP rises.</p>
+        </header>
+        <div id="peep-anatomy-picture"></div>
+        <div class="anatomy-footer"><span id="peep-flow-label">No net airflow</span><span id="peep-volume">Volume above zero-PEEP baseline: 0 mL</span></div>
+      </section>
+    </div>
+    <dl class="peep-values" aria-label="Current model values">
+      <div><dt>Airway opening</dt><dd><span id="peep-airway">0.0</span> cm H₂O</dd></div>
+      <div><dt>Alveolar pressure</dt><dd><span id="peep-alveolar">0.0</span> cm H₂O</dd></div>
+      <div><dt>Pressure gradient</dt><dd><span id="peep-gradient">0.0</span> cm H₂O</dd></div>
+      <div><dt>Airflow</dt><dd><span id="peep-flow">0.00</span> L/s</dd></div>
+    </dl>
+    <section class="explanation" aria-labelledby="peep-principle">
+      <h2 id="peep-principle">Equal pressures mean zero flow</h2>
+      <p>Raising PEEP briefly drives air in. Lowering it briefly lets air out. Once airway opening and alveolar pressures match, the pressure gradient and flow are zero, even at a positive baseline.</p>
+    </section>
+    <p class="footer">This is an illustrative pressure step in a passive, single-compartment model with an open airway and no gas trapping. The presets are teaching values. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6639048/">Physiology reference</a></p>
+  </section>
 </main>
 
 <script>
@@ -309,9 +426,10 @@ function animate(timestamp) {
 function updatePlayback() {
   playButton.textContent = playing ? "Pause" : "Play";
   slowButton.setAttribute("aria-pressed", String(slow));
-  if (playing && frameId === null) {
+  const animating = playing && !byId("lesson-one").hidden;
+  if (animating && frameId === null) {
     frameId = requestAnimationFrame(animate);
-  } else if (!playing && frameId !== null) {
+  } else if (!animating && frameId !== null) {
     cancelAnimationFrame(frameId);
     frameId = null;
     previousFrame = null;
@@ -390,6 +508,209 @@ document.addEventListener("keydown", event => {
 
 selectPreset("equal");
 updatePlayback();
+</script>
+<script>
+"use strict";
+
+const lessonOne = byId("lesson-one");
+const lessonTwo = byId("lesson-two");
+const peepButtons = [...document.querySelectorAll("[data-peep]")];
+const peepPlay = byId("peep-play");
+const peepSlow = byId("peep-slow");
+const peepReplay = byId("peep-replay");
+const duration = 8;
+const resistance = 20; // cm H₂O per L/s
+const compliance = .05; // L per cm H₂O
+const timeConstant = resistance * compliance;
+const peepMotion = {
+  step: { previous: 0, target: 0, startAlveolar: 0 },
+  elapsed: duration,
+  playing: !motionPreference.matches,
+  slow: false,
+  lastFrame: null,
+  frame: null,
+  hasStep: false,
+  particleShift: 0
+};
+
+const diagram = lessonOne.querySelector(".anatomy svg").cloneNode(true);
+const originalIds = [...diagram.querySelectorAll("[id]")];
+const clonedIds = new Map(originalIds.map(element => [element.id, "peep-" + element.id]));
+for (const element of originalIds) element.id = clonedIds.get(element.id);
+for (const element of diagram.querySelectorAll("[fill]")) {
+  const match = /^url\(#(.+)\)$/.exec(element.getAttribute("fill"));
+  if (match && clonedIds.has(match[1])) element.setAttribute("fill", `url(#${clonedIds.get(match[1])})`);
+}
+diagram.setAttribute("aria-labelledby", "peep-body-title peep-body-desc");
+byId("peep-anatomy-picture").append(diagram);
+byId("peep-body-desc").textContent = "The lungs enlarge as end-expiratory pressure rises. Particles show brief airflow when a pressure difference is present.";
+const peepParticles = [...byId("peep-particles").children];
+
+function samplePressure(step, seconds) {
+  const gradient = (step.target - step.startAlveolar) * Math.exp(-seconds / timeConstant);
+  return { alveolar: step.target - gradient, gradient, flow: gradient / resistance };
+}
+
+const chartX = seconds => 48 + seconds * 47.5;
+const pressureY = pressure => 123 - pressure * 8.4;
+const flowY = flow => 214 - flow * 74;
+
+function drawPeepPlot(step, elapsed) {
+  const lastX = chartX(elapsed);
+  const firstY = pressureY(step.previous);
+  const targetY = pressureY(step.target);
+  const alveolar = [];
+  const flow = [];
+  const points = Math.max(1, Math.ceil(elapsed * 14));
+  for (let index = 0; index <= points; index++) {
+    const t = elapsed * index / points;
+    const values = samplePressure(step, t);
+    const command = index === 0 ? "M" : "L";
+    const x = chartX(t).toFixed(2);
+    alveolar.push(`${command}${x} ${pressureY(values.alveolar).toFixed(2)}`);
+    flow.push(`${command}${x} ${flowY(values.flow).toFixed(2)}`);
+  }
+  byId("peep-airway-path").setAttribute("d", `M48 ${firstY}V${targetY}H${lastX}`);
+  byId("peep-alveolar-path").setAttribute("d", alveolar.join(""));
+  byId("peep-flow-path").setAttribute("d", flow.join(""));
+  byId("peep-cursor").setAttribute("d", elapsed < duration ? `M${lastX} 23V127M${lastX} 168V260` : "");
+}
+
+function drawPeepAnatomy({ alveolar, flow }) {
+  const fraction = alveolar / 10;
+  const scaleX = 1 + .09 * fraction;
+  const scaleY = 1 + .11 * fraction;
+  byId("peep-left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
+  byId("peep-right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
+  byId("peep-diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 20 * fraction} 239 ${268 + 10 * fraction} Q280 ${244 + 20 * fraction} 326 274`);
+  peepParticles.forEach((circle, index) => {
+    const stream = streams[index % streams.length];
+    const phase = .1 + Math.floor(index / 2) / (peepParticles.length / 2) + (index % 2) * .045 + peepMotion.particleShift;
+    const progress = phase - Math.floor(phase);
+    const point = stream.path.getPointAtLength(progress * stream.length);
+    circle.setAttribute("cx", point.x);
+    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1.3 : 1.3));
+    circle.setAttribute("fill", flow < -.005 ? "#ffd5a0" : "#a5ffed");
+    circle.setAttribute("opacity", Math.min(.85, progress * 12, (1 - progress) * 12));
+  });
+}
+
+function showPeepValues() {
+  const { step, elapsed } = peepMotion;
+  const values = samplePressure(step, elapsed);
+  const { alveolar, gradient, flow } = values;
+  byId("peep-airway").textContent = step.target.toFixed(1);
+  byId("peep-alveolar").textContent = alveolar.toFixed(1);
+  byId("peep-gradient").textContent = (Math.abs(gradient) < .05 ? 0 : gradient).toFixed(1);
+  byId("peep-flow").textContent = (Math.abs(flow) < .005 ? 0 : flow).toFixed(2);
+  byId("peep-volume").textContent = `Volume above zero-PEEP baseline: ${Math.round(alveolar * compliance * 1000)} mL`;
+  byId("peep-flow-label").textContent = flow > .005 ? "Airflow into the lungs" : flow < -.005 ? "Airflow out of the lungs" : "No net airflow";
+  byId("peep-time").textContent = elapsed >= duration ? "At equilibrium" : `${elapsed.toFixed(1)} s after PEEP change`;
+  drawPeepPlot(step, elapsed);
+  drawPeepAnatomy(values);
+}
+
+function advancePeep(timestamp) {
+  const elapsed = peepMotion.lastFrame === null ? 0 : Math.min(.05, (timestamp - peepMotion.lastFrame) / 1000);
+  peepMotion.lastFrame = timestamp;
+  const stepTime = elapsed * (peepMotion.slow ? .25 : 1);
+  const { flow } = samplePressure(peepMotion.step, peepMotion.elapsed);
+  peepMotion.particleShift += flow * 7 * stepTime;
+  peepMotion.elapsed = Math.min(duration, peepMotion.elapsed + stepTime);
+  showPeepValues();
+  peepMotion.frame = null;
+  syncPeepPlayback();
+}
+
+function syncPeepPlayback() {
+  const advancing = peepMotion.playing && !lessonTwo.hidden && peepMotion.elapsed < duration;
+  peepPlay.textContent = advancing ? "Pause" : "Play";
+  peepPlay.disabled = !peepMotion.hasStep;
+  peepReplay.disabled = !peepMotion.hasStep;
+  peepSlow.setAttribute("aria-pressed", String(peepMotion.slow));
+  if (advancing && peepMotion.frame === null) {
+    peepMotion.frame = requestAnimationFrame(advancePeep);
+  } else if (!advancing) {
+    if (peepMotion.frame !== null) cancelAnimationFrame(peepMotion.frame);
+    peepMotion.frame = null;
+    peepMotion.lastFrame = null;
+  }
+}
+
+function updatePeepScene() {
+  for (const button of peepButtons) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.peep) === peepMotion.step.target));
+  }
+  showPeepValues();
+  syncPeepPlayback();
+}
+
+for (const button of peepButtons) {
+  button.addEventListener("click", () => {
+    const target = Number(button.dataset.peep);
+    if (target === peepMotion.step.target) return;
+    peepMotion.step = {
+      previous: peepMotion.step.target,
+      target,
+      startAlveolar: samplePressure(peepMotion.step, peepMotion.elapsed).alveolar
+    };
+    peepMotion.hasStep = true;
+    peepMotion.elapsed = motionPreference.matches && !peepMotion.playing ? duration : 0;
+    peepMotion.lastFrame = null;
+    updatePeepScene();
+  });
+}
+peepPlay.addEventListener("click", () => {
+  if (peepMotion.elapsed >= duration) {
+    peepMotion.elapsed = 0;
+    peepMotion.particleShift = 0;
+    peepMotion.playing = true;
+  } else {
+    peepMotion.playing = !peepMotion.playing;
+  }
+  updatePeepScene();
+});
+peepReplay.addEventListener("click", () => {
+  peepMotion.elapsed = 0;
+  peepMotion.lastFrame = null;
+  peepMotion.particleShift = 0;
+  peepMotion.playing = true;
+  updatePeepScene();
+});
+peepSlow.addEventListener("click", () => {
+  peepMotion.slow = !peepMotion.slow;
+  syncPeepPlayback();
+});
+byId("peep-reset").addEventListener("click", () => {
+  Object.assign(peepMotion, {
+    step: { previous: 0, target: 0, startAlveolar: 0 },
+    elapsed: duration, lastFrame: null, playing: !motionPreference.matches,
+    slow: false, hasStep: false, particleShift: 0
+  });
+  updatePeepScene();
+});
+motionPreference.addEventListener("change", event => {
+  if (!event.matches) return;
+  peepMotion.playing = false;
+  peepMotion.elapsed = duration;
+  updatePeepScene();
+});
+
+function showLesson() {
+  const second = location.hash === "#lesson-2";
+  lessonOne.hidden = second;
+  lessonTwo.hidden = !second;
+  byId("nav-one").toggleAttribute("aria-current", !second);
+  byId("nav-two").toggleAttribute("aria-current", second);
+  byId(second ? "nav-two" : "nav-one").setAttribute("aria-current", "page");
+  document.title = second ? "PEEP and the pressure baseline · Ventilator Academy" : "Pressure gradients and airflow · Ventilator Academy";
+  updatePlayback();
+  syncPeepPlayback();
+}
+
+window.addEventListener("hashchange", showLesson);
+showPeepValues();
+showLesson();
 </script>
 </body>
 </html>
