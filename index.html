@@ -418,21 +418,30 @@ sub { font-size: .75em; }
         <button class="control" type="button" data-question="0" aria-expanded="false" aria-controls="resistance-answer">1. Where is airway pressure measured?</button>
         <button class="control" type="button" data-question="1" aria-expanded="false" aria-controls="resistance-answer">2. Where is alveolar pressure?</button>
         <button class="control" type="button" data-question="2" aria-expanded="false" aria-controls="resistance-answer">3. Why does air move in?</button>
-        <button class="control" type="button" data-question="3" aria-expanded="false" aria-controls="resistance-answer">4. What is the pressure gap?</button>
-        <button class="control" type="button" data-question="4" aria-expanded="false" aria-controls="resistance-answer">5. What if the airway narrows?</button>
-        <button class="control" type="button" data-question="5" aria-expanded="false" aria-controls="resistance-answer">6. What happens when flow stops?</button>
-        <button class="control" type="button" data-question="6" aria-expanded="false" aria-controls="resistance-answer">7. Why does it matter?</button>
+        <button class="control" type="button" data-question="3" aria-expanded="false" aria-controls="resistance-answer">4. What decides how much air flows?</button>
+        <button class="control" type="button" data-question="4" aria-expanded="false" aria-controls="resistance-answer">5. What is the pressure gap?</button>
+        <button class="control" type="button" data-question="5" aria-expanded="false" aria-controls="resistance-answer">6. What if the airway narrows?</button>
+        <button class="control" type="button" data-question="6" aria-expanded="false" aria-controls="resistance-answer">7. What happens when flow stops?</button>
+        <button class="control" type="button" data-question="7" aria-expanded="false" aria-controls="resistance-answer">8. Why does it matter?</button>
       </div>
       <div id="resistance-answer" class="question-answer" aria-live="polite" aria-atomic="true" hidden></div>
     </section>
 
     <div class="resistance-controls">
-      <fieldset class="preset-area">
+      <fieldset class="preset-area" id="resistance-flow-input">
         <legend>Inspiratory flow <span class="subtitle">(L/s)</span></legend>
         <div class="presets">
           <button class="control" type="button" data-resistive-flow="0" aria-pressed="true">0 · No flow</button>
           <button class="control" type="button" data-resistive-flow=".25" aria-pressed="false">0.25</button>
           <button class="control" type="button" data-resistive-flow=".50" aria-pressed="false">0.50</button>
+        </div>
+      </fieldset>
+      <fieldset class="preset-area" id="resistance-gap-input" hidden>
+        <legend>Pressure difference <span class="subtitle">(cm H₂O)</span></legend>
+        <div class="presets">
+          <button class="control" type="button" data-resistive-gap="0" aria-pressed="false">0</button>
+          <button class="control" type="button" data-resistive-gap="5" aria-pressed="false">5</button>
+          <button class="control" type="button" data-resistive-gap="10" aria-pressed="true">10</button>
         </div>
       </fieldset>
       <fieldset class="preset-area">
@@ -461,9 +470,9 @@ sub { font-size: .75em; }
           <div class="resistance-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
         </div>
         <div class="resistance-total">
-          <h2>Resistive pressure gap</h2>
-          <p class="resistance-equation">Flow × airway resistance</p>
-          <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
+          <h2 id="resistance-result-title">Resistive pressure gap</h2>
+          <p class="resistance-equation" id="resistance-equation">Flow × airway resistance</p>
+          <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> <span id="resistance-result-units">cm H₂O</span></p>
         </div>
       </section>
     </div>
@@ -884,12 +893,14 @@ motionPreference.addEventListener("change", event => {
 
 const lessonThree = byId("lesson-three");
 const flowButtons = [...document.querySelectorAll("[data-resistive-flow]")];
+const pressureGapButtons = [...document.querySelectorAll("[data-resistive-gap]")];
 const resistanceButtons = [...document.querySelectorAll("[data-airway-resistance]")];
 const questionButtons = [...document.querySelectorAll("[data-question]")];
 const answerPanel = byId("resistance-answer");
 const snapshotAlveolarPressure = 5;
 const maxSnapshotPressure = 25;
 let snapshotFlow = 0;
+let snapshotPressureGap = null;
 let airwayResistance = 20;
 let activeQuestion = null;
 
@@ -906,6 +917,7 @@ const resistanceQuestions = [
   { flow: 0, resistance: 20, focus: "opening", answer: "At the airway opening, where the ventilator delivers air. The reading is 5 cm H₂O above room pressure." },
   { flow: 0, resistance: 20, focus: "alveoli", answer: "Inside the tiny air sacs. At PEEP 5, both readings are 5 cm H₂O, so air is still." },
   { flow: .25, resistance: 20, answer: "The ventilator raises the opening pressure to 10 while the alveoli are still at 5. Air moves toward the lower pressure." },
+  { gap: 10, resistance: 20, focus: "gap", answer: "A bigger pressure gap increases flow. Higher resistance reduces flow at the same gap. Keep the gap at 10 and change resistance from 20 to 40 to see flow halve." },
   { flow: .25, resistance: 20, focus: "gap", answer: "The gap is 10 − 5 = 5 cm H₂O. That extra pressure moves air through the airway’s resistance." },
   { flow: .25, resistance: 40, answer: "The same flow now needs 15 at the opening. The alveoli stay at 5, so the pressure gap doubles to 10." },
   { flow: 0, resistance: 40, focus: "gap", answer: "The airway is still narrow. With no flow, the gap is zero and both pressures read 5." },
@@ -913,24 +925,34 @@ const resistanceQuestions = [
 ];
 
 function showResistance() {
-  const gap = snapshotFlow * airwayResistance;
+  const calculatingFlow = snapshotPressureGap !== null;
+  const gap = snapshotPressureGap ?? snapshotFlow * airwayResistance;
+  const flow = calculatingFlow ? gap / airwayResistance : snapshotFlow;
   const opening = `${snapshotAlveolarPressure + gap} cm H₂O`;
   byId("resistance-opening").textContent = opening;
   byId("resistance-diagram-opening").textContent = opening;
   const pinch = { 10: 0, 20: 2, 40: 4 }[airwayResistance]; // Illustrative airway narrowing.
   byId("resistance-constriction").setAttribute("d", pinch ? `M234 110Q${234 + pinch * 2} 124 234 139ZM246 110Q${246 - pinch * 2} 124 246 139Z` : "");
   const airflow = byId("resistance-flow-particles");
-  airflow.setAttribute("visibility", snapshotFlow > 0 ? "visible" : "hidden");
-  airflow.style.setProperty("--flow-period", snapshotFlow > .25 ? ".34s" : ".68s");
-  byId("resistance-diagram-flow").textContent = snapshotFlow > 0 ? `Airflow in · ${snapshotFlow} L/s` : "No airflow";
+  airflow.setAttribute("visibility", flow > 0 ? "visible" : "hidden");
+  airflow.style.setProperty("--flow-period", flow > 0 ? `${.17 / flow}s` : ".68s");
+  byId("resistance-diagram-flow").textContent = flow > 0 ? `Airflow in · ${flow} L/s` : "No airflow";
   byId("resistance-gap-fill").style.width = `${100 * gap / maxSnapshotPressure}%`;
-  byId("resistance-factors").textContent = `${snapshotFlow} × ${airwayResistance}`;
-  byId("resistance-product").textContent = gap;
+  byId("resistance-flow-input").hidden = calculatingFlow;
+  byId("resistance-gap-input").hidden = !calculatingFlow;
+  byId("resistance-result-title").textContent = calculatingFlow ? "Airflow" : "Resistive pressure gap";
+  byId("resistance-equation").textContent = calculatingFlow ? "Pressure difference ÷ airway resistance" : "Flow × airway resistance";
+  byId("resistance-factors").textContent = calculatingFlow ? `${gap} ÷ ${airwayResistance}` : `${flow} × ${airwayResistance}`;
+  byId("resistance-product").textContent = calculatingFlow ? flow : gap;
+  byId("resistance-result-units").textContent = calculatingFlow ? "L/s" : "cm H₂O";
   for (const button of flowButtons) {
     button.setAttribute("aria-pressed", String(Number(button.dataset.resistiveFlow) === snapshotFlow));
   }
   for (const button of resistanceButtons) {
     button.setAttribute("aria-pressed", String(Number(button.dataset.airwayResistance) === airwayResistance));
+  }
+  for (const button of pressureGapButtons) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.resistiveGap) === snapshotPressureGap));
   }
 }
 
@@ -943,8 +965,9 @@ function showResistanceQuestion(index) {
   answerPanel.hidden = !question;
   answerPanel.textContent = question?.answer ?? "";
   lessonThree.dataset.questionFocus = question?.focus ?? "";
+  snapshotPressureGap = question?.gap ?? null;
   if (question) {
-    snapshotFlow = question.flow;
+    snapshotFlow = question.flow ?? snapshotFlow;
     airwayResistance = question.resistance;
   }
   showResistance();
@@ -965,7 +988,14 @@ for (const button of flowButtons) {
 for (const button of resistanceButtons) {
   button.addEventListener("click", () => {
     airwayResistance = Number(button.dataset.airwayResistance);
-    showResistanceQuestion(null);
+    if (snapshotPressureGap === null) showResistanceQuestion(null);
+    else showResistance();
+  });
+}
+for (const button of pressureGapButtons) {
+  button.addEventListener("click", () => {
+    snapshotPressureGap = Number(button.dataset.resistiveGap);
+    showResistance();
   });
 }
 showResistance();
