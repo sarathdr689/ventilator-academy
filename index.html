@@ -143,6 +143,9 @@ sub { font-size: .75em; }
   #lesson-two .chart { padding-inline: 9px; }
 }
 .resistance-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 4px; }
+.resistance-diagram svg { height: auto; max-height: 208px; }
+.resistance-diagram .anatomy-footer { color: #b3ffed; font-weight: 750; }
+.resistance-diagram .anatomy-footer span:last-child { color: inherit; }
 .resistance-chart { gap: 12px; }
 .resistance-bars { display: grid; gap: 8px; margin-block: 4px; }
 .resistance-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: .95rem; }
@@ -152,7 +155,7 @@ sub { font-size: .75em; }
 .resistance-gap { background: var(--accent); }
 .resistance-swatch { flex: 0 0 10px; height: 10px; background: var(--accent); border-radius: 2px; }
 .resistance-axis { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--muted); }
-.resistance-explanation { padding: 15px; background: #fff; }
+.resistance-explanation { margin-top: 12px; padding: 15px; background: #fff; }
 .resistance-equation { color: var(--muted); margin-top: 5px; }
 .resistance-result { margin-top: 5px; font-size: clamp(1.25rem, 4vw, 1.85rem); font-variant-numeric: tabular-nums; }
 .resistance-result strong { color: var(--accent); }
@@ -422,6 +425,28 @@ sub { font-size: .75em; }
     </div>
 
     <div class="stage resistance-stage">
+      <section class="panel anatomy resistance-diagram" aria-labelledby="resistance-diagram-title">
+        <header><h2 id="resistance-diagram-title">Where the pressures are measured</h2><p class="subtitle">The tube narrows as you increase resistance.</p></header>
+        <svg viewBox="0 0 460 175" role="img" aria-labelledby="resistance-art-title resistance-art-description">
+          <title id="resistance-art-title">Breathing tube and lungs with two pressure readings</title>
+          <desc id="resistance-art-description">One pressure reading is at the tube inlet. The other is inside an alveolus. The tube narrows as resistance increases. Arrows show inward airflow when flow is selected.</desc>
+          <path d="M352 75C339 57 325 66 314 87C300 111 300 135 314 145C324 152 342 149 353 141C362 134 362 119 360 107L358 88Q358 79 352 75ZM381 75C394 57 408 66 419 87C433 111 433 135 419 145C409 152 391 149 380 141C371 134 371 119 373 107L375 88Q375 79 381 75Z" fill="#b46b87" fill-opacity=".56" stroke="#f2a9bf" stroke-width="1.7"/>
+          <path d="M278 106H358Q367 106 367 96V88M367 102Q365 113 348 119L332 130M367 102Q370 114 387 119L401 130" fill="none" stroke="#80b7c8" stroke-width="5" stroke-linecap="round"/>
+          <path id="resistance-tube-shape" fill="#244958" stroke="#91bdca" stroke-width="1.7"/>
+          <ellipse cx="44" cy="106" rx="5" ry="18" fill="#0c2634" stroke="#91bdca" stroke-width="1.6"/>
+          <path id="resistance-flow-arrows" d="M87 101L94 106L87 111M140 101L147 106L140 111M193 101L200 106L193 111M246 101L253 106L246 111" fill="none" stroke="#9affdf" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" visibility="hidden"/>
+          <circle cx="401" cy="130" r="9" fill="#733951" stroke="#ffd5df" stroke-width="1.7"/>
+          <path d="M52 91V63H34M402 119V63H423" fill="none" stroke="#b5cfd9" stroke-width="1.1"/>
+          <circle cx="52" cy="91" r="2.7" fill="#c2f3e8"/>
+          <g fill="#e2edf2" font-size="15" font-weight="600">
+            <text x="23" y="26">Airway opening</text><text x="437" y="26" text-anchor="end">Inside an alveolus</text>
+          </g>
+          <g fill="#fff" font-size="21" font-weight="750">
+            <text id="resistance-diagram-opening" x="23" y="50">5 cm H₂O</text><text x="437" y="50" text-anchor="end">5 cm H₂O</text>
+          </g>
+        </svg>
+        <div class="anatomy-footer"><span id="resistance-diagram-flow">No airflow</span></div>
+      </section>
       <section class="panel chart resistance-chart" aria-labelledby="resistance-chart-title">
         <header><h2 id="resistance-chart-title">Pressure at two points</h2><p class="subtitle">Both readings are measured relative to the atmosphere.</p></header>
         <div class="resistance-bars">
@@ -433,17 +458,17 @@ sub { font-size: .75em; }
         </div>
         <p class="chart-note"><span class="resistance-swatch" aria-hidden="true"></span><span>The green segment is the extra pressure needed to move air through the airways.</span></p>
       </section>
-
-      <section class="panel resistance-explanation" aria-labelledby="resistance-gap-title">
-        <h2 id="resistance-gap-title">Resistive pressure difference</h2>
-        <p class="resistance-equation">Flow × airway resistance</p>
-        <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
-        <div class="resistance-significance" aria-live="polite" aria-atomic="true">
-          <h3 id="resistance-why-title">No flow, no resistive pressure difference</h3>
-          <p id="resistance-why">Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary.</p>
-        </div>
-      </section>
     </div>
+
+    <section class="panel resistance-explanation" aria-labelledby="resistance-gap-title">
+      <h2 id="resistance-gap-title">Resistive pressure difference</h2>
+      <p class="resistance-equation">Flow × airway resistance</p>
+      <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
+      <div class="resistance-significance" aria-live="polite" aria-atomic="true">
+        <h3 id="resistance-why-title">No flow, no resistive pressure difference</h3>
+        <p id="resistance-why">Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary.</p>
+      </div>
+    </section>
 
     <section class="explanation" aria-labelledby="resistance-try">
       <h2 id="resistance-try">Try one change at a time</h2>
@@ -847,7 +872,15 @@ let airwayResistance = 20;
 
 function showResistance() {
   const gap = snapshotFlow * airwayResistance;
-  byId("resistance-opening").textContent = `${snapshotAlveolarPressure + gap} cm H₂O`;
+  const opening = `${snapshotAlveolarPressure + gap} cm H₂O`;
+  byId("resistance-opening").textContent = opening;
+  byId("resistance-diagram-opening").textContent = opening;
+  const tubeHalfWidth = { 10: 18, 20: 12, 40: 7 }[airwayResistance]; // schematic, not a diameter calculation
+  const tubeTop = 106 - tubeHalfWidth;
+  const tubeBottom = 106 + tubeHalfWidth;
+  byId("resistance-tube-shape").setAttribute("d", `M44 88H92Q115 88 132 ${tubeTop}H211Q228 ${tubeTop} 251 88H278V124H251Q228 124 211 ${tubeBottom}H132Q115 ${tubeBottom} 92 124H44Z`);
+  byId("resistance-flow-arrows").setAttribute("visibility", snapshotFlow > 0 ? "visible" : "hidden");
+  byId("resistance-diagram-flow").textContent = snapshotFlow > 0 ? `Air flows toward the alveoli · ${snapshotFlow} L/s` : "No airflow";
   byId("resistance-gap-fill").style.width = `${100 * gap / maxSnapshotPressure}%`;
   byId("resistance-factors").textContent = `${snapshotFlow} × ${airwayResistance}`;
   byId("resistance-product").textContent = gap;
