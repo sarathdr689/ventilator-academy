@@ -142,28 +142,26 @@ sub { font-size: .75em; }
   .peep-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #lesson-two .chart { padding-inline: 9px; }
 }
-.breath-phases { display: flex; flex-wrap: wrap; gap: 7px; }
-.breath-controls { align-items: center; }
-.breath-scrub { display: flex; flex: 1 1 230px; max-width: 420px; gap: 8px; align-items: center; font-size: .875rem; font-weight: 700; }
-.breath-scrub input { flex: 1; min-width: 0; min-height: 42px; margin: 0; accent-color: var(--accent); }
-.breath-scrub output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
-.breath-stage { align-items: start; }
-.breath-chart svg { max-height: 470px; }
-.volume-line { fill: none; stroke: #a6601f; stroke-width: 2.5; }
-.volume-key-line { color: #a6601f; }
-.breath-explainer { padding: 15px; background: #fff; }
-.breath-explainer h2 { margin-top: 5px; font-size: 1.375rem; }
-#breath-phase-significance { margin-top: 6px; line-height: 1.5; }
-.breath-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.breath-values > div { background: var(--paper); }
-.breath-explainer > .subtitle { margin-top: 10px; }
+.resistance-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 4px; }
+.resistance-chart { gap: 12px; }
+.resistance-bars { display: grid; gap: 8px; margin-block: 4px; }
+.resistance-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: .95rem; }
+.resistance-bar-label strong { font-variant-numeric: tabular-nums; }
+.resistance-bar { display: flex; height: 20px; border-radius: 6px; overflow: hidden; background: #e6edef; }
+.resistance-base { width: 20%; background: #537283; }
+.resistance-gap { background: var(--accent); }
+.resistance-swatch { flex: 0 0 10px; height: 10px; background: var(--accent); border-radius: 2px; }
+.resistance-axis { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--muted); }
+.resistance-explanation { padding: 15px; background: #fff; }
+.resistance-equation { color: var(--muted); margin-top: 5px; }
+.resistance-result { margin-top: 5px; font-size: clamp(1.25rem, 4vw, 1.85rem); font-variant-numeric: tabular-nums; }
+.resistance-result strong { color: var(--accent); }
+.resistance-significance { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); line-height: 1.5; }
+.resistance-significance h3 { font-size: 1rem; margin: 0 0 4px; }
+.resistance-steps { padding-left: 1.25rem; margin: 6px 0 0; }
+.resistance-steps li + li { margin-top: 5px; }
 @media (max-width: 740px) {
-  .breath-explainer { grid-row: 1; }
-  .breath-scrub { max-width: none; }
-}
-@media (max-width: 390px) {
-  .breath-phases .control { padding-inline: 8px; }
-  .breath-values > div { padding-inline: 7px; }
+  .resistance-controls { grid-template-columns: 1fr; gap: 0; }
 }
 </style>
 </head>
@@ -185,7 +183,7 @@ sub { font-size: .75em; }
   <nav class="wrap lesson-nav" aria-label="Lessons">
     <a href="#lesson-1" id="nav-one" aria-current="page">1 · Pressure &amp; airflow</a>
     <a href="#lesson-2" id="nav-two">2 · PEEP</a>
-    <a href="#lesson-3" id="nav-three">3 · Positive-pressure breath</a>
+    <a href="#lesson-3" id="nav-three">3 · Airway resistance</a>
   </nav>
   <div class="wrap" id="lesson-one">
     <header class="intro">
@@ -397,84 +395,65 @@ sub { font-size: .75em; }
     </section>
     <p class="footer">The model uses an example FRC of 2.50 L and a fixed compliance of 50 mL/cm H₂O. Actual lung volumes and responses to PEEP vary. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10723770/">Research on lung recruitment and PEEP</a></p>
   </section>
-  <section class="wrap" id="lesson-three" aria-labelledby="breath-title" hidden>
+  <section class="wrap" id="lesson-three" aria-labelledby="resistance-title" hidden>
     <header class="intro">
       <p class="kicker">Lesson 3</p>
-      <h1 id="breath-title">One positive-pressure breath</h1>
-      <p>Follow one pressure-controlled breath in a passive lung model. See how a change in pressure starts airflow, and how airflow changes lung volume.</p>
+      <h1 id="resistance-title">Resistive airway pressure</h1>
+      <p>How much extra pressure does it take to move air through the airways? Change the flow or the resistance and watch the gap between the airway opening and the alveoli.</p>
     </header>
 
-    <fieldset class="preset-area">
-      <legend>Walk through the breath</legend>
-      <div class="breath-phases">
-        <button class="control" type="button" data-breath-phase="baseline" aria-pressed="true">Before the breath</button>
-        <button class="control" type="button" data-breath-phase="inspiration" aria-pressed="false">Air flows in</button>
-        <button class="control" type="button" data-breath-phase="expiration" aria-pressed="false">Air flows out</button>
-        <button class="control" type="button" data-breath-phase="end" aria-pressed="false">End of the breath</button>
-      </div>
-    </fieldset>
-
-    <div class="animation-bar breath-controls">
-      <div class="controls" aria-label="Breath playback controls">
-        <button class="control" id="breath-play" type="button">Play one breath</button>
-        <button class="control" id="breath-slow" type="button" aria-pressed="false">Slow · ¼ speed</button>
-        <button class="control" id="breath-reset" type="button">Reset</button>
-      </div>
-      <label class="breath-scrub">Time <input id="breath-scrub" type="range" min="0" max="8.5" step="0.01" value="0"><output id="breath-time" for="breath-scrub">0.0 s</output></label>
+    <div class="resistance-controls">
+      <fieldset class="preset-area">
+        <legend>Inspiratory flow <span class="subtitle">(L/s)</span></legend>
+        <div class="presets">
+          <button class="control" type="button" data-resistive-flow="0" aria-pressed="true">0 · No flow</button>
+          <button class="control" type="button" data-resistive-flow=".25" aria-pressed="false">0.25</button>
+          <button class="control" type="button" data-resistive-flow=".50" aria-pressed="false">0.50</button>
+        </div>
+      </fieldset>
+      <fieldset class="preset-area">
+        <legend>Airway resistance <span class="subtitle">(cm H₂O per L/s)</span></legend>
+        <div class="presets">
+          <button class="control" type="button" data-airway-resistance="10" aria-pressed="false">10</button>
+          <button class="control" type="button" data-airway-resistance="20" aria-pressed="true">20</button>
+          <button class="control" type="button" data-airway-resistance="40" aria-pressed="false">40</button>
+        </div>
+      </fieldset>
     </div>
 
-    <div class="stage breath-stage">
-      <section class="panel chart breath-chart" aria-labelledby="breath-chart-title">
-        <header><h2 id="breath-chart-title">Pressure, flow, and volume</h2></header>
-        <ul class="plot-legend" aria-label="Chart key">
-          <li><span class="plot-key airway-key" aria-hidden="true"></span>Airway opening</li>
-          <li><span class="plot-key alveolar-key" aria-hidden="true"></span>Alveoli</li>
-          <li><span class="plot-key flow-key" aria-hidden="true"></span>Airflow</li>
-          <li><span class="plot-key volume-key-line" aria-hidden="true"></span>Volume above resting level</li>
-        </ul>
-        <svg viewBox="0 0 450 371" role="img" aria-labelledby="breath-plot-title breath-plot-desc">
-          <title id="breath-plot-title">Pressure, flow and volume during one pressure-controlled breath</title>
-          <desc id="breath-plot-desc">Airway pressure rises above PEEP then returns to PEEP. Flow rises above zero on inspiration, falls below zero on expiration, and approaches zero by the end. Volume rises while air enters and falls while air leaves. Use the time slider for exact values.</desc>
-          <rect x="51" y="26" width="375" height="84" rx="4" fill="#f3f7f7"/>
-          <rect x="51" y="139" width="375" height="82" rx="4" fill="#f3f7f7"/>
-          <rect x="51" y="250" width="375" height="82" rx="4" fill="#f3f7f7"/>
-          <path id="breath-grid" fill="none" stroke="#d8e4e7"/>
-          <path d="M51 105H426M51 180H426M51 327H426" fill="none" stroke="#7d909a" stroke-dasharray="4 4"/>
-          <g fill="#385361" font-size="13">
-            <text x="51" y="17" font-weight="700">Pressure (cm H₂O)</text>
-            <text x="51" y="131" font-weight="700">Flow (L/s)</text>
-            <text x="51" y="242" font-weight="700">Volume above resting level (mL)</text>
-            <g text-anchor="end">
-              <text x="44" y="41">15</text><text x="44" y="75">10</text><text x="44" y="109">5</text>
-              <text x="44" y="149">+0.5</text><text x="44" y="184">0</text><text x="44" y="219">−0.5</text>
-              <text x="44" y="261">500</text><text x="44" y="296">250</text><text x="44" y="331">0</text>
-              <text x="423" y="100">PEEP 5</text>
-            </g>
-            <text x="239" y="365" text-anchor="middle">Time (s)</text>
-          </g>
-          <g id="breath-tick-labels" fill="#385361" font-size="13" text-anchor="middle"></g>
-          <path id="breath-airway-path" class="airway-line"/>
-          <path id="breath-alveolar-path" class="alveolar-line"/>
-          <path id="breath-flow-path" class="flow-line"/>
-          <path id="breath-volume-path" class="volume-line"/>
-          <path id="breath-cursor" fill="none" stroke="#233d4b" stroke-width="1.4"/>
-        </svg>
+    <div class="stage resistance-stage">
+      <section class="panel chart resistance-chart" aria-labelledby="resistance-chart-title">
+        <header><h2 id="resistance-chart-title">Pressure at two points</h2><p class="subtitle">Both readings are measured relative to the atmosphere.</p></header>
+        <div class="resistance-bars">
+          <div class="resistance-bar-label"><span>At the airway opening</span><strong id="resistance-opening">5 cm H₂O</strong></div>
+          <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span><span id="resistance-gap-fill" class="resistance-gap"></span></div>
+          <div class="resistance-bar-label"><span>Inside the alveoli</span><strong>5 cm H₂O</strong></div>
+          <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span></div>
+          <div class="resistance-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+        </div>
+        <p class="chart-note"><span class="resistance-swatch" aria-hidden="true"></span><span>The green segment is the extra pressure needed to move air through the airways.</span></p>
       </section>
 
-      <section class="panel breath-explainer" aria-labelledby="breath-phase-title">
-        <p class="kicker" id="breath-phase-kicker">Before the breath</p>
-        <h2 id="breath-phase-title">PEEP sets the starting volume</h2>
-        <p id="breath-phase-significance">Airway and alveolar pressures are both 5 cm H₂O, so there is no airflow. The model already contains 2.75 L at this PEEP.</p>
-        <dl class="peep-values breath-values" aria-label="At the cursor">
-          <div><dt>Airway opening</dt><dd><span id="breath-airway">5.0</span> cm H₂O</dd></div>
-          <div><dt>Alveolar pressure</dt><dd><span id="breath-alveolar">5.0</span> cm H₂O</dd></div>
-          <div><dt>Airflow</dt><dd><span id="breath-flow">0.00</span> L/s</dd></div>
-          <div><dt>Volume above resting level</dt><dd><span id="breath-volume">0</span> mL</dd></div>
-        </dl>
-        <p class="subtitle">Volume starts at 0 mL on this graph because it shows only the volume added during the breath. The resting 2.75 L includes the 250 mL held by PEEP from Lesson 2.</p>
+      <section class="panel resistance-explanation" aria-labelledby="resistance-gap-title">
+        <h2 id="resistance-gap-title">Resistive pressure difference</h2>
+        <p class="resistance-equation">Flow × airway resistance</p>
+        <p class="resistance-result"><span id="resistance-factors">0 × 20</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
+        <div class="resistance-significance" aria-live="polite" aria-atomic="true">
+          <h3 id="resistance-why-title">No flow, no resistive pressure difference</h3>
+          <p id="resistance-why">Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary.</p>
+        </div>
       </section>
     </div>
-    <p class="footer">Teaching model with fixed resistance and compliance, an illustrative airway pressure of 15 cm H₂O during inspiration, and PEEP of 5 cm H₂O. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13519319/">Ventilator waveform reference</a></p>
+
+    <section class="explanation" aria-labelledby="resistance-try">
+      <h2 id="resistance-try">Try one change at a time</h2>
+      <ol class="resistance-steps">
+        <li><strong>Start flow.</strong> With resistance at 20, choose flow 0.25 L/s. The pressure gap becomes 5 cm H₂O.</li>
+        <li><strong>Increase resistance.</strong> Keep flow at 0.25 L/s and select resistance 40. The gap doubles to 10 cm H₂O. The same airflow needs more pressure through a more resistant airway.</li>
+        <li><strong>Stop flow.</strong> Keep resistance at 40 and select flow 0. The gap disappears. Both pressure readings are back at 5 cm H₂O in this example.</li>
+      </ol>
+    </section>
+    <p class="footer">The model holds alveolar pressure at 5 cm H₂O for each snapshot, starting from the PEEP 5 example in Lesson 2. This isolates the pressure difference due to resistance at that instant. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8360707/">Respiratory mechanics reference</a></p>
   </section>
 </main>
 
@@ -859,180 +838,52 @@ motionPreference.addEventListener("change", event => {
 });
 
 const lessonThree = byId("lesson-three");
-const breathSlider = byId("breath-scrub");
-const breathPlay = byId("breath-play");
-const breathSlowButton = byId("breath-slow");
-const phaseButtons = [...document.querySelectorAll("[data-breath-phase]")];
-const breathPeep = 5;
-const inspirationPressure = 15;
-const inspirationStart = .5;
-const expirationStart = 2.5;
-const breathEnd = Number(breathSlider.max);
-const endPhaseStart = expirationStart + 5 * timeConstant;
-const inspiratoryStep = { target: inspirationPressure, startAlveolar: breathPeep };
-const endInspiratoryPressure = samplePressure(inspiratoryStep, expirationStart - inspirationStart).alveolar;
-const expiratoryStep = { target: breathPeep, startAlveolar: endInspiratoryPressure };
-const maxAddedVolume = Math.round((endInspiratoryPressure - breathPeep) * compliance * 1000);
-const phases = {
-  baseline: {
-    at: 0, label: "Before the breath", title: "PEEP sets the starting volume",
-    detail: "Airway and alveolar pressures are both 5 cm H₂O, so there is no airflow. The model already contains 2.75 L at this PEEP."
-  },
-  inspiration: {
-    at: .7, label: "Inspiration", title: "Air enters as the pressure gap opens",
-    detail: "Airway pressure rises to 15 while alveolar pressure is still near 5. Flow is fastest at the start. As the lungs fill, alveolar pressure rises, the gap narrows, and flow slows even though airway pressure holds at 15."
-  },
-  expiration: {
-    at: 2.6, label: "Expiration", title: "Air leaves when the pressure gap reverses",
-    detail: `Airway pressure drops back to PEEP 5 while alveolar pressure is still higher. Flow turns negative and volume falls from the ${maxAddedVolume} mL added during inspiration.`
-  },
-  end: {
-    at: breathEnd, label: "End of the breath", title: "The lungs return toward their PEEP volume",
-    detail: "Alveolar pressure approaches airway pressure again, and airflow approaches zero. The volume added during the breath is nearly gone. The resting volume held at PEEP 5 is still there."
+const flowButtons = [...document.querySelectorAll("[data-resistive-flow]")];
+const resistanceButtons = [...document.querySelectorAll("[data-airway-resistance]")];
+const snapshotAlveolarPressure = 5;
+const maxSnapshotPressure = 25;
+let snapshotFlow = 0;
+let airwayResistance = 20;
+
+function showResistance() {
+  const gap = snapshotFlow * airwayResistance;
+  byId("resistance-opening").textContent = `${snapshotAlveolarPressure + gap} cm H₂O`;
+  byId("resistance-gap-fill").style.width = `${100 * gap / maxSnapshotPressure}%`;
+  byId("resistance-factors").textContent = `${snapshotFlow} × ${airwayResistance}`;
+  byId("resistance-product").textContent = gap;
+  byId("resistance-why-title").textContent = gap === 0
+    ? "No flow, no resistive pressure difference"
+    : `${gap} cm H₂O is needed across the airways`;
+  byId("resistance-why").textContent = gap === 0
+    ? "Both pressures are 5 cm H₂O. Even if the airway has high resistance, no extra pressure is needed when air is stationary."
+    : `The opening needs ${snapshotAlveolarPressure + gap} cm H₂O to keep ${snapshotFlow} L/s flowing toward alveoli at 5 cm H₂O. With more resistance at the same flow, or faster flow at the same resistance, the gap grows.`;
+  for (const button of flowButtons) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.resistiveFlow) === snapshotFlow));
   }
-};
-
-let breathSeconds = 0;
-let breathFrame = null;
-let breathPrevious = null;
-let breathSlow = false;
-let selectedPhase = null;
-
-function breathPhaseAt(seconds) {
-  if (seconds < inspirationStart) return "baseline";
-  if (seconds < expirationStart) return "inspiration";
-  if (seconds < endPhaseStart) return "expiration";
-  return "end";
+  for (const button of resistanceButtons) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.airwayResistance) === airwayResistance));
+  }
 }
 
-function readBreath(seconds, phase = breathPhaseAt(seconds)) {
-  const inhaling = phase === "inspiration";
-  const sample = phase === "baseline" ? { alveolar: breathPeep, flow: 0 }
-    : inhaling ? samplePressure(inspiratoryStep, seconds - inspirationStart)
-      : samplePressure(expiratoryStep, seconds - expirationStart);
-  return {
-    airway: inhaling ? inspirationPressure : breathPeep,
-    alveolar: sample.alveolar,
-    flow: sample.flow,
-    addedVolume: (sample.alveolar - breathPeep) * compliance * 1000
-  };
-}
-
-const breathX = seconds => 51 + 375 * seconds / breathEnd;
-const breathPressureY = pressure => 105 - 6.8 * (pressure - breathPeep);
-const breathFlowY = flow => 180 - 70 * flow;
-const breathVolumeY = volume => 327 - .14 * volume;
-
-function drawBreathTraces() {
-  const segments = [
-    [0, inspirationStart, "baseline"],
-    [inspirationStart, expirationStart, "inspiration"],
-    [expirationStart, breathEnd, "expiration"]
-  ];
-  for (const [property, id, y] of [
-    ["airway", "breath-airway-path", breathPressureY],
-    ["alveolar", "breath-alveolar-path", breathPressureY],
-    ["flow", "breath-flow-path", breathFlowY],
-    ["addedVolume", "breath-volume-path", breathVolumeY]
-  ]) {
-    const points = segments.flatMap(([start, finish, phase]) => Array.from({ length: 61 }, (_, index) => {
-      const t = start + (finish - start) * index / 60;
-      return `${breathX(t).toFixed(2)} ${y(readBreath(t, phase)[property]).toFixed(2)}`;
-    }));
-    byId(id).setAttribute("d", "M" + points.join("L"));
-  }
-
-  const ticks = [0, 2, 4, 6, 8];
-  const grid = ticks.map(t => {
-    const x = breathX(t);
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("x", x);
-    text.setAttribute("y", 346);
-    text.textContent = t;
-    byId("breath-tick-labels").append(text);
-    return `M${x} 26V110M${x} 139V221M${x} 250V332`;
+for (const button of flowButtons) {
+  button.addEventListener("click", () => {
+    snapshotFlow = Number(button.dataset.resistiveFlow);
+    showResistance();
   });
-  byId("breath-grid").setAttribute("d", grid.join("") + "M51 37H426M51 71H426M51 145H426M51 215H426M51 257H426M51 292H426");
 }
-
-function showBreath() {
-  const { airway, alveolar, flow, addedVolume } = readBreath(breathSeconds);
-  const x = breathX(breathSeconds);
-  byId("breath-cursor").setAttribute("d", `M${x} 26V110M${x} 139V221M${x} 250V332`);
-  breathSlider.value = breathSeconds.toFixed(2);
-  byId("breath-time").value = `${breathSeconds.toFixed(1)} s`;
-  byId("breath-airway").textContent = airway.toFixed(1);
-  byId("breath-alveolar").textContent = alveolar.toFixed(1);
-  byId("breath-flow").textContent = (Math.abs(flow) < .005 ? 0 : flow).toFixed(2);
-  byId("breath-volume").textContent = Math.round(addedVolume);
-  const phase = breathPhaseAt(breathSeconds);
-  if (phase !== selectedPhase) {
-    selectedPhase = phase;
-    for (const button of phaseButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.breathPhase === phase));
-    }
-    byId("breath-phase-kicker").textContent = phases[phase].label;
-    byId("breath-phase-title").textContent = phases[phase].title;
-    byId("breath-phase-significance").textContent = phases[phase].detail;
-  }
+for (const button of resistanceButtons) {
+  button.addEventListener("click", () => {
+    airwayResistance = Number(button.dataset.airwayResistance);
+    showResistance();
+  });
 }
-
-function stopBreath() {
-  if (breathFrame !== null) cancelAnimationFrame(breathFrame);
-  breathFrame = null;
-  breathPrevious = null;
-  breathPlay.textContent = breathSeconds > 0 && breathSeconds < breathEnd ? "Resume" : "Play one breath";
-}
-
-function advanceBreath(timestamp) {
-  const elapsed = breathPrevious === null ? 0 : Math.min(.05, (timestamp - breathPrevious) / 1000);
-  breathPrevious = timestamp;
-  breathSeconds = Math.min(breathEnd, breathSeconds + elapsed * (breathSlow ? .25 : 1));
-  showBreath();
-  if (breathSeconds < breathEnd) breathFrame = requestAnimationFrame(advanceBreath);
-  else stopBreath();
-}
-
-function jumpToBreathTime(seconds) {
-  breathSeconds = seconds;
-  stopBreath();
-  showBreath();
-}
-
-for (const button of phaseButtons) {
-  button.addEventListener("click", () => jumpToBreathTime(phases[button.dataset.breathPhase].at));
-}
-breathSlider.addEventListener("input", () => jumpToBreathTime(Number(breathSlider.value)));
-breathPlay.addEventListener("click", () => {
-  if (breathFrame !== null) {
-    stopBreath();
-    return;
-  }
-  if (breathSeconds >= breathEnd) jumpToBreathTime(0);
-  breathPlay.textContent = "Pause";
-  breathFrame = requestAnimationFrame(advanceBreath);
-});
-breathSlowButton.addEventListener("click", () => {
-  breathSlow = !breathSlow;
-  breathSlowButton.setAttribute("aria-pressed", String(breathSlow));
-});
-byId("breath-reset").addEventListener("click", () => {
-  breathSlow = false;
-  breathSlowButton.setAttribute("aria-pressed", "false");
-  jumpToBreathTime(0);
-});
-motionPreference.addEventListener("change", event => {
-  if (event.matches) stopBreath();
-});
-
-drawBreathTraces();
-showBreath();
+showResistance();
 
 function showLesson() {
   const lessons = [
     [lessonOne, byId("nav-one"), "Pressure gradients and airflow"],
     [lessonTwo, byId("nav-two"), "PEEP and the pressure baseline"],
-    [lessonThree, byId("nav-three"), "One positive-pressure breath"]
+    [lessonThree, byId("nav-three"), "Resistive airway pressure"]
   ];
   const active = Math.max(0, ["#lesson-1", "#lesson-2", "#lesson-3"].indexOf(location.hash));
   lessons.forEach(([section, link], index) => {
@@ -1043,7 +894,6 @@ function showLesson() {
   document.title = `${lessons[active][2]} · Ventilator Academy`;
   updatePlayback();
   syncPeepPlayback();
-  if (lessonThree.hidden) stopBreath();
 }
 
 window.addEventListener("hashchange", showLesson);
