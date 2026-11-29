@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f5f5">
 <meta name="description" content="Explore how the pressure difference between the airway opening and the alveoli drives airflow.">
-<title>Pressure gradients and airflow · Ventilator Academy</title>
+<title>Pressure–time scalar · Ventilator Academy</title>
 <style>
 :root {
   color-scheme: light;
@@ -170,10 +170,61 @@ sub { font-size: .75em; }
 [data-question-focus="opening"] #resistance-mouth-marker,
 [data-question-focus="alveoli"] #resistance-alveolus-marker { stroke: #fff; stroke-width: 3; r: 7px; }
 [data-question-focus="gap"] .resistance-total { box-shadow: inset 0 0 0 1px var(--accent); }
+#lesson.scalar-home {
+  background: #0a131f;
+  color: #edf5ff;
+  color-scheme: dark;
+}
+.scalar-home .wrap { width: min(100% - 36px, 1480px); }
+.scalar-home .topbar { background: #101c2a; border-color: #28394c; }
+.scalar-home .lesson-nav a, .scalar-home .control { background: #172638; border-color: #3a5068; color: #ecf5ff; }
+.scalar-home .lesson-nav a:hover, .scalar-home .control:hover { background: #21354b; }
+.scalar-home .lesson-nav a[aria-current="page"],
+.scalar-home .control[aria-pressed="true"] { background: #193b3b; border-color: #65ccbb; color: #bcffed; }
+.scalar-home .control:focus-visible, .scalar-home .lesson-nav a:focus-visible { outline-color: #a5e8ff; }
+.scalar-home .kicker { color: #81e4cd; }
+.scalar-home .subtitle, .scalar-home .footer, .scalar-home #readout, .scalar-home .preset small,
+.scalar-home .intro > p:last-child { color: #b8c9dd; }
+.scalar-home .footer a { color: #9aeee1; }
+.scalar-home .panel { border-color: #34465a; }
+.scalar-intro { padding-block: 18px 14px; }
+.scalar-intro > p:last-child { margin-top: 4px; }
+.scalar-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 10px; }
+.scalar-phases { display: flex; gap: 7px; flex-wrap: wrap; }
+.scalar-phase > span { width: 10px; height: 10px; border-radius: 50%; background: var(--phase-color, #81e4cd); flex: none; }
+.scalar-home .scalar-phase[aria-pressed="true"] { color: #fff; border-color: var(--phase-color, #81e4cd); background: #243448; }
+.scalar-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 13px; }
+.scalar-chart { background: #111f30; display: flex; flex-direction: column; }
+.scalar-chart header, .scalar-body header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 13px 15px 0; flex-wrap: wrap; }
+.scalar-chart output { color: #b7f4e4; font-weight: 750; font-variant-numeric: tabular-nums; }
+.scalar-chart svg { flex: 1; height: 100%; min-height: 0; max-height: 435px; }
+.scalar-body { display: flex; flex-direction: column; }
+.scalar-body #scalar-anatomy { flex: 1; display: grid; align-items: center; }
+.scalar-body svg { height: auto; min-height: 0; max-height: 400px; }
+.scalar-body .anatomy-footer span { color: #c1f3ec; font-weight: 700; }
+.scalar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.scalar-home .scalar-play { background: #80e3cc; color: #092622; border-color: #80e3cc; }
+.scalar-home .scalar-play:hover { background: #a7f3e1; }
+.scalar-explanation { margin-bottom: 11px; padding: 8px 12px; background: #142336; border-left: 3px solid var(--current-phase, #68ddc3); border-radius: 7px; }
+.scalar-explanation h2 { display: inline; margin-right: 6px; font-size: 1rem; }
+.scalar-explanation #scalar-phase-detail { display: inline; line-height: 1.45; color: #cfdef0; }
+.scalar-practice { margin-block: 10px; border: 1px solid #34465a; border-radius: 8px; }
+.scalar-practice summary { padding: 10px 13px; cursor: pointer; color: #d2e2f2; }
+.scalar-practice .preset-area, .scalar-practice .animation-bar, .scalar-practice .stage, .scalar-practice .explanation, .scalar-practice .footer { margin-inline: 12px; }
+.scalar-practice .chart, .scalar-practice .explanation, .scalar-practice .chart-note { color-scheme: light; color: #132b39; }
+.scalar-practice .chart .subtitle, .scalar-practice .chart-note { color: #385361; }
+.scalar-practice .preset { background: #172638; color: #ecf5ff; border-color: #3a5068; }
+.scalar-practice .preset[aria-pressed="true"] { background: #193b3b; border-color: #65ccbb; box-shadow: none; }
+@media (max-width: 780px) {
+  .scalar-home .wrap { width: calc(100% - 28px); }
+  .scalar-stage { grid-template-columns: 1fr; }
+  .scalar-body svg { max-height: 335px; }
+  .scalar-phase { min-height: 37px; padding-inline: 8px; }
+}
 </style>
 </head>
 <body>
-<main id="lesson">
+<main id="lesson" class="scalar-home">
   <header class="topbar">
     <div class="wrap">
       <div class="brand">
@@ -188,17 +239,73 @@ sub { font-size: .75em; }
   </header>
 
   <nav class="wrap lesson-nav" aria-label="Lessons">
-    <a href="#lesson-1" id="nav-one" aria-current="page">1 · Pressure &amp; airflow</a>
+    <a href="#lesson-1" id="nav-one" aria-current="page">1 · Pressure–time scalar</a>
     <a href="#lesson-2" id="nav-two">2 · PEEP</a>
     <a href="#lesson-3" id="nav-three">3 · Airway resistance</a>
   </nav>
   <div class="wrap" id="lesson-one">
-    <header class="intro">
+    <header class="intro scalar-intro">
       <p class="kicker">Lesson 1</p>
-      <h1>Pressure gradients and airflow</h1>
-      <p>Change alveolar pressure and see which way air moves with the airway open to the atmosphere.</p>
+      <h1>Pressure–time scalar</h1>
+      <p>One pressure-controlled breath</p>
     </header>
 
+    <div class="scalar-toolbar">
+    <div class="scalar-phases" aria-label="Breath phases">
+      <button class="control scalar-phase" data-scalar-phase="0" type="button" aria-pressed="true"><span aria-hidden="true"></span>Baseline</button>
+      <button class="control scalar-phase" data-scalar-phase="1" type="button" aria-pressed="false"><span aria-hidden="true"></span>Pressure rise</button>
+      <button class="control scalar-phase" data-scalar-phase="2" type="button" aria-pressed="false"><span aria-hidden="true"></span>Inspiration</button>
+      <button class="control scalar-phase" data-scalar-phase="3" type="button" aria-pressed="false"><span aria-hidden="true"></span>Pressure falls</button>
+      <button class="control scalar-phase" data-scalar-phase="4" type="button" aria-pressed="false"><span aria-hidden="true"></span>Back to baseline</button>
+    </div>
+    <div class="scalar-actions">
+      <div class="controls" aria-label="Waveform playback">
+        <button class="control scalar-play" id="scalar-play" type="button">Play full breath</button>
+        <button class="control" id="scalar-restart" type="button">Reset</button>
+      </div>
+      <button class="control" id="scalar-next" type="button">Next phase</button>
+    </div>
+    </div>
+
+    <section class="scalar-explanation" aria-labelledby="scalar-phase-title">
+      <p class="kicker" id="scalar-phase-progress">Phase 1 of 5</p>
+      <div id="scalar-phase-copy" aria-live="polite" aria-atomic="true">
+        <h2 id="scalar-phase-title">Baseline at PEEP</h2>
+        <p id="scalar-phase-detail">Before the breath, airway pressure is at PEEP 5 and the lungs are at their resting volume.</p>
+      </div>
+    </section>
+
+    <div class="scalar-stage">
+      <section class="panel scalar-chart" aria-labelledby="scalar-chart-title">
+        <header><h2 id="scalar-chart-title">Airway pressure</h2><output id="scalar-pressure">5.0 cm H₂O</output></header>
+        <svg viewBox="0 0 640 330" role="img" aria-labelledby="scalar-plot-title scalar-plot-desc">
+          <title id="scalar-plot-title">Airway pressure over a full pressure-controlled breath</title>
+          <desc id="scalar-plot-desc">The waveform starts at PEEP 5, rises to 15, stays at 15 during inspiration, then drops to PEEP 5 for expiration. Five colored segments match the phase buttons.</desc>
+          <rect x="64" y="34" width="546" height="232" rx="7" fill="#0d1926"/>
+          <rect id="scalar-band" x="64" y="34" width="58" height="232" fill="#68ddc3" opacity=".12"/>
+          <path id="scalar-grid" stroke="#2b3d51" fill="none"/>
+          <path d="M64 34V266H610" stroke="#7d91a8" stroke-width="1.3" fill="none"/>
+          <path id="scalar-zero" stroke="#798da1" stroke-dasharray="3 6"/>
+          <path id="scalar-peep" stroke="#6f9c9b" stroke-dasharray="4 6"/>
+          <g id="scalar-ticks" fill="#b3c4d8" font-size="15"></g>
+          <g id="scalar-waveform" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
+          <path id="scalar-cursor" stroke="#dde9f7" stroke-width="1.2" stroke-opacity=".7"/>
+          <circle id="scalar-dot" r="6" stroke="#eef6ff" stroke-width="2"/>
+          <text x="65" y="22" fill="#dce9f7" font-size="16" font-weight="650">Pressure (cm H₂O)</text>
+          <text x="336" y="316" text-anchor="middle" fill="#dce9f7" font-size="16" font-weight="650">Time (s)</text>
+          <text x="601" y="200" text-anchor="end" fill="#a9d8d3" font-size="15">PEEP 5</text>
+          <text x="601" y="256" text-anchor="end" fill="#a2b4cc" font-size="13">Atmospheric zero</text>
+        </svg>
+      </section>
+      <section class="panel anatomy scalar-body" aria-labelledby="scalar-body-title">
+        <header><h2 id="scalar-body-title">Transparent respiratory anatomy</h2></header>
+        <div id="scalar-anatomy"></div>
+        <div class="anatomy-footer"><span id="scalar-body-state">Lungs at the resting volume</span></div>
+      </section>
+    </div>
+
+    <details id="gradient-exercise" class="scalar-practice">
+      <summary>Practice with pressure gradients</summary>
     <fieldset class="preset-area">
       <legend>Alveolar pressure <span class="subtitle">(cm H₂O)</span></legend>
       <div class="presets">
@@ -241,7 +348,7 @@ sub { font-size: .75em; }
           <rect x="296" y="89" width="153" height="22" rx="4" fill="#fff"/>
           <text x="444" y="104" fill="#006858" text-anchor="end" font-size="14" font-weight="700">Atmospheric zero</text>
         </svg>
-        <p class="chart-note"><span class="line-key" aria-hidden="true"></span><span>The dashed line marks the zero reference. There is no waveform in this lesson.</span></p>
+        <p class="chart-note"><span class="line-key" aria-hidden="true"></span><span>The dashed line marks atmospheric zero.</span></p>
       </section>
 
       <section class="panel anatomy" aria-labelledby="anatomy-title">
@@ -294,6 +401,8 @@ sub { font-size: .75em; }
       <p id="state-detail">The alveoli and the airway opening are both at atmospheric pressure. With no pressure gradient, there is no net airflow. Particle motion is local and balanced.</p>
     </section>
     <p class="footer">The pressure presets and anatomy motion are illustrative. The opening stays at 0 cm H₂O because it is open to the atmosphere. Real alveolar pressure changes throughout a breath. <a href="https://www.ncbi.nlm.nih.gov/books/NBK538183/">Physiology reference</a></p>
+    </details>
+    <p class="footer">Illustrative pressure-controlled breath. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13519319/">Waveform reference</a></p>
     <noscript><p class="footer">Turn on JavaScript to run the animation and controls.</p></noscript>
   </div>
   <section class="wrap" id="lesson-two" aria-labelledby="peep-title" hidden>
@@ -567,7 +676,7 @@ function animate(timestamp) {
 function updatePlayback() {
   playButton.textContent = playing ? "Pause" : "Play";
   slowButton.setAttribute("aria-pressed", String(slow));
-  const animating = playing && !byId("lesson-one").hidden;
+  const animating = playing && !byId("lesson-one").hidden && byId("gradient-exercise").open;
   if (animating && frameId === null) {
     frameId = requestAnimationFrame(animate);
   } else if (!animating && frameId !== null) {
@@ -647,6 +756,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
+byId("gradient-exercise").addEventListener("toggle", updatePlayback);
 selectPreset("equal");
 updatePlayback();
 </script>
@@ -679,7 +789,7 @@ const peepMotion = {
 };
 
 function cloneAnatomy(prefix) {
-  const diagram = lessonOne.querySelector(".anatomy svg").cloneNode(true);
+  const diagram = byId("gradient-exercise").querySelector(".anatomy svg").cloneNode(true);
   const originalIds = [...diagram.querySelectorAll("[id]")];
   const clonedIds = new Map(originalIds.map(element => [element.id, prefix + "-" + element.id]));
   for (const element of originalIds) element.id = clonedIds.get(element.id);
@@ -947,9 +1057,203 @@ for (const button of resistanceButtons) {
 }
 showResistanceQuestion(0);
 
+const scalarPhases = [
+  { start: 0, end: .8, from: 5, to: 5, color: "#68ddc3", title: "Baseline at PEEP", detail: "Before the breath, airway pressure is at PEEP 5 and the lungs are at their resting volume." },
+  { start: .8, end: 1.15, from: 5, to: 15, color: "#70b5ff", title: "Airway pressure rises", detail: "The ventilator raises airway pressure above PEEP. The lungs begin to expand." },
+  { start: 1.15, end: 2.9, from: 15, to: 15, color: "#c6a1ff", title: "Pressure is maintained during inspiration", detail: "Airway pressure stays at 15 in this example. The lungs continue filling as pressure inside them catches up." },
+  { start: 2.9, end: 3.16, from: 15, to: 5, color: "#ffb073", title: "Airway pressure falls", detail: "The ventilator ends inspiration and brings airway pressure back toward PEEP. The lungs begin to empty as the pressure difference reverses." },
+  { start: 3.16, end: 7.5, from: 5, to: 5, color: "#f6d574", title: "Back at baseline during expiration", detail: "The scalar is back at PEEP 5 while the lungs finish emptying. Airway pressure reaches baseline before the lungs return to their resting volume." }
+];
+
+const scalarButtons = [...document.querySelectorAll("[data-scalar-phase]")];
+const scalarPlay = byId("scalar-play");
+const scalarNext = byId("scalar-next");
+const scalarEnd = scalarPhases.at(-1).end;
+const svgNamespace = "http://www.w3.org/2000/svg";
+const scalarX = seconds => 64 + 546 * seconds / scalarEnd;
+const scalarY = pressure => 266 - 232 * pressure / 20;
+let scalarTime = 0;
+let scalarPhaseIndex = -1;
+let scalarFrame = null;
+let scalarPrevious = null;
+let scalarStopTime = scalarEnd;
+let scalarWholeBreathPaused = false;
+let scalarRequestedPhase = null;
+
+const scalarAnatomy = cloneAnatomy("scalar");
+byId("scalar-anatomy").append(scalarAnatomy);
+const scalarParticles = [...byId("scalar-particles").children];
+const scalarPaths = ["scalar-stream-left", "scalar-stream-right"].map(id => {
+  const path = byId(id);
+  return { path, length: path.getTotalLength() };
+});
+
+function scalarPhaseAt(time) {
+  const index = scalarPhases.findIndex(phase => time < phase.end);
+  return index < 0 ? scalarPhases.length - 1 : index;
+}
+
+function scalarAirwayPressure(time) {
+  const phase = scalarPhases[scalarPhaseAt(time)];
+  const progress = (time - phase.start) / (phase.end - phase.start);
+  return phase.from + progress * (phase.to - phase.from);
+}
+
+// Precompute a passive single-compartment breath so jumping to a phase also
+// restores its lung volume and pressure. The waveform is airway pressure.
+const breathSampleInterval = .005;
+const scalarSamples = [{ alveolar: 5, shift: 0 }];
+for (let index = 1; index <= Math.ceil(scalarEnd / breathSampleInterval); index++) {
+  const previous = scalarSamples[index - 1];
+  const pressure = scalarAirwayPressure((index - .5) * breathSampleInterval);
+  const alveolar = previous.alveolar + (pressure - previous.alveolar) * (1 - Math.exp(-breathSampleInterval / .75));
+  scalarSamples.push({ alveolar, shift: previous.shift + (alveolar - previous.alveolar) * .14 });
+}
+
+function drawScalarGrid() {
+  const ticks = byId("scalar-ticks");
+  const grid = [];
+  const addTick = (label, x, y, anchor) => {
+    const node = document.createElementNS(svgNamespace, "text");
+    node.setAttribute("x", x);
+    node.setAttribute("y", y);
+    node.setAttribute("text-anchor", anchor);
+    node.textContent = label;
+    ticks.append(node);
+  };
+  for (const pressure of [0, 5, 10, 15, 20]) {
+    const y = scalarY(pressure);
+    addTick(pressure, 55, y + 5, "end");
+    if (pressure > 5) grid.push(`M64 ${y}H610`);
+  }
+  for (const seconds of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    const x = scalarX(seconds);
+    addTick(seconds, x, 289, "middle");
+    if (seconds) grid.push(`M${x} 34V266`);
+  }
+  byId("scalar-grid").setAttribute("d", grid.join(""));
+  byId("scalar-zero").setAttribute("d", `M64 ${scalarY(0)}H610`);
+  byId("scalar-peep").setAttribute("d", `M64 ${scalarY(5)}H610`);
+  const waveform = byId("scalar-waveform");
+  scalarPhases.forEach((phase, index) => {
+    const segment = document.createElementNS(svgNamespace, "path");
+    segment.setAttribute("d", `M${scalarX(phase.start)} ${scalarY(phase.from)}L${scalarX(phase.end)} ${scalarY(phase.to)}`);
+    segment.setAttribute("stroke", phase.color);
+    waveform.append(segment);
+    scalarButtons[index].style.setProperty("--phase-color", phase.color);
+  });
+}
+
+function paintScalarAnatomy(pressure) {
+  const state = scalarSamples[Math.round(scalarTime / breathSampleInterval)];
+  const gradient = pressure - state.alveolar;
+  const moving = Math.abs(gradient) > .11;
+  const fraction = Math.max(0, (state.alveolar - 5) / 10);
+  const scaleX = 1 + .09 * fraction;
+  const scaleY = 1 + .12 * fraction;
+  byId("scalar-left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
+  byId("scalar-right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
+  byId("scalar-diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 19 * fraction} 239 ${268 + 9 * fraction} Q280 ${244 + 19 * fraction} 326 274`);
+  byId("scalar-body-state").textContent = moving ? (gradient > 0 ? "Lungs filling" : "Lungs emptying") : "Lungs at the resting volume";
+  scalarParticles.forEach((circle, index) => {
+    const stream = scalarPaths[index % scalarPaths.length];
+    const phase = state.shift + Math.floor(index / 2) / (scalarParticles.length / 2) + (index % 2) * .045;
+    const progress = phase - Math.floor(phase);
+    const point = stream.path.getPointAtLength(progress * stream.length);
+    circle.setAttribute("cx", point.x);
+    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1 : 1));
+    circle.setAttribute("fill", gradient < 0 ? "#ffd5a0" : "#a5ffed");
+    circle.setAttribute("opacity", moving ? Math.min(.9, progress * 12, (1 - progress) * 12) : 0);
+  });
+}
+
+function showScalar() {
+  const phaseIndex = scalarRequestedPhase ?? scalarPhaseAt(scalarTime);
+  const phase = scalarPhases[phaseIndex];
+  const pressure = scalarAirwayPressure(scalarTime);
+  const x = scalarX(scalarTime);
+  byId("scalar-pressure").value = `${pressure.toFixed(1)} cm H₂O`;
+  byId("scalar-cursor").setAttribute("d", `M${x} 34V266`);
+  byId("scalar-dot").setAttribute("cx", x);
+  byId("scalar-dot").setAttribute("cy", scalarY(pressure));
+  byId("scalar-dot").setAttribute("fill", phase.color);
+  paintScalarAnatomy(pressure);
+
+  if (phaseIndex === scalarPhaseIndex) return;
+  scalarPhaseIndex = phaseIndex;
+  scalarButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === phaseIndex)));
+  const band = byId("scalar-band");
+  band.setAttribute("x", scalarX(phase.start));
+  band.setAttribute("width", scalarX(phase.end) - scalarX(phase.start));
+  band.setAttribute("fill", phase.color);
+  byId("scalar-phase-progress").textContent = `Phase ${phaseIndex + 1} of ${scalarPhases.length}`;
+  byId("scalar-phase-title").textContent = phase.title;
+  byId("scalar-phase-detail").textContent = phase.detail;
+  lessonOne.style.setProperty("--current-phase", phase.color);
+  scalarNext.textContent = phaseIndex === scalarPhases.length - 1 ? "First phase" : "Next phase";
+}
+
+function stopScalar() {
+  if (scalarFrame !== null) cancelAnimationFrame(scalarFrame);
+  scalarFrame = null;
+  scalarPrevious = null;
+  scalarPlay.textContent = scalarWholeBreathPaused ? "Resume breath" : "Play full breath";
+}
+
+function advanceScalar(timestamp) {
+  const elapsed = scalarPrevious === null ? 0 : Math.min(.05, (timestamp - scalarPrevious) / 1000);
+  scalarPrevious = timestamp;
+  scalarTime = Math.min(scalarStopTime, scalarTime + elapsed);
+  showScalar();
+  if (scalarTime < scalarStopTime) scalarFrame = requestAnimationFrame(advanceScalar);
+  else stopScalar();
+}
+
+function playScalarUntil(limit) {
+  scalarStopTime = limit;
+  scalarPlay.textContent = "Pause";
+  scalarFrame = requestAnimationFrame(advanceScalar);
+}
+
+function chooseScalarPhase(index) {
+  scalarWholeBreathPaused = false;
+  stopScalar();
+  const phase = scalarPhases[index];
+  scalarRequestedPhase = index;
+  scalarTime = motionPreference.matches ? (phase.start + phase.end) / 2 : phase.start;
+  showScalar();
+  if (!motionPreference.matches) playScalarUntil(phase.end);
+}
+
+scalarButtons.forEach((button, index) => button.addEventListener("click", () => chooseScalarPhase(index)));
+scalarNext.addEventListener("click", () => chooseScalarPhase((scalarPhaseIndex + 1) % scalarPhases.length));
+scalarPlay.addEventListener("click", () => {
+  if (scalarFrame !== null) {
+    scalarWholeBreathPaused = scalarRequestedPhase === null;
+    stopScalar();
+    return;
+  }
+  if (!scalarWholeBreathPaused) scalarTime = 0;
+  scalarWholeBreathPaused = false;
+  scalarRequestedPhase = null;
+  showScalar();
+  playScalarUntil(scalarEnd);
+});
+byId("scalar-restart").addEventListener("click", () => {
+  scalarWholeBreathPaused = false;
+  stopScalar();
+  scalarRequestedPhase = null;
+  scalarTime = 0;
+  showScalar();
+});
+motionPreference.addEventListener("change", event => { if (event.matches) stopScalar(); });
+
+drawScalarGrid();
+showScalar();
+
 function showLesson() {
   const lessons = [
-    [lessonOne, byId("nav-one"), "Pressure gradients and airflow"],
+    [lessonOne, byId("nav-one"), "Pressure–time scalar"],
     [lessonTwo, byId("nav-two"), "PEEP and the pressure baseline"],
     [lessonThree, byId("nav-three"), "Resistive airway pressure"]
   ];
@@ -960,6 +1264,8 @@ function showLesson() {
     else link.removeAttribute("aria-current");
   });
   document.title = `${lessons[active][2]} · Ventilator Academy`;
+  lesson.classList.toggle("scalar-home", active === 0);
+  if (active !== 0) stopScalar();
   updatePlayback();
   syncPeepPlayback();
 }
